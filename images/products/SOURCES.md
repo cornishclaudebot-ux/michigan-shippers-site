@@ -26,7 +26,7 @@ Captured 2026-08-03. Tiles are background-removed, squared, and saved as WebP at
   DNP `ribbon_12` (shot on a concrete floor rather than a studio backdrop).
 
 
-## Photos in use (25)
+## Main photos in use (24)
 
 | Product ID | Brand | File | KB | Source |
 | --- | --- | --- | ---: | --- |
@@ -47,7 +47,6 @@ Captured 2026-08-03. Tiles are background-removed, squared, and saved as WebP at
 | `pm-12pack` | U-Mark | `images/products/pm-12pack.webp` | 32 | https://store.umarkers.com/assets/images/a20/a20_12pk_white.jpg |
 | `pm-white` | U-Mark | `images/products/pm-white.webp` | 31 | https://store.umarkers.com/assets/images/a20_white.png |
 | `pm-yellow` | U-Mark | `images/products/pm-yellow.webp` | 32 | https://store.umarkers.com/assets/images/a20_yellow.png |
-| `lam-film` | UPM Raflatac | `images/products/lam-film.webp` | 31 | https://www.labelmaterials.upm.com/siteassets/images/upm-raflatac-brand-material-linerless-teaser.jpg |
 | `bc-gs1` | Zebra | `images/products/bc-gs1.webp` | 31 | https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/web005/barcode-labels-photography-product-shipping-3x2-3600.jpg |
 | `bc-usb` | Zebra | `images/products/bc-usb.webp` | 21 | https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/product-cards/model/ds2208-3x2-3600.jpg |
 | `bc-wireless` | Zebra | `images/products/bc-wireless.webp` | 34 | https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/web005/ds8178-photography-website-right-down-black-3x2-3600.jpg |
@@ -56,12 +55,30 @@ Captured 2026-08-03. Tiles are background-removed, squared, and saved as WebP at
 | `zebra-zd621` | Zebra | `images/products/zebra-zd621.webp` | 35 | https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/product-cards/model/zd621-3x2-3600.jpg |
 | `zebra-zt411` | Zebra | `images/products/zebra-zt411.webp` | 37 | https://www.zebra.com/content/dam/zebra_dam/global/zcom-web-production/web-production-photography/product-cards/model/zt411-3x2-3600.jpg |
 
-## The 14 SKUs still on inline SVG art, and why
+## Recut and added 2026-12-27
+
+Backgrounds removed again from the makers' originals, so no white fringe shows on glass: `zebra-zd621`,
+`zebra-zt411`, `bc-usb`, `bc-wireless`, `app-roller`, `tt-wax-236`, `tt-wax-433`, `tt-waxresin-433`,
+`tt-resin-433`, `tt-nearedge`, `tt-color`.
+
+More views of the exact models already pictured. Cutter, peeler, stand and sibling models are left out,
+because the listing does not include them.
+
+- `zebra-zd621-2`, `zebra-zt411-front`, `-right`, `-open`, `bc-wireless-front`: Zebra product galleries,
+  zebra.com/us/en/products (ZD621, ZT411, DS8178). The open view is titled ZT400 series by Zebra.
+- `datamax-iclass-2`: Honeywell gallery, https://s7d1.scene7.com/is/image/Honeywell65/sps-ppr-i-class-mk-ii-printer-1
+- `sato-cl4sxr-open`, `-head`: SATO gallery, https://www.satoamerica.com/products/printers/industrial/cl4-sxr/
+- `tt-color-blue`, `-green`, `-white`: https://am.dnpribbons.com/files/content/dnp_products/ribbon_<color>_1200x1240.jpg
+
+Removed: `lam-film`. The photo was UPM's blank linerless label stock, not overlaminate film.
+
+## The 15 SKUs still on inline SVG art, and why
 
 No official photo exists for these from any of the eight authorized brands, so they keep
 the hand-made line art in `product-art.js` (zero HTTP requests). Do NOT substitute
 reseller, marketplace, or lookalike photos.
 
+- `lam-film` - no official photo of an overlaminate roll found.
 - `uv-gloss`, `uv-matte`, `spot-uv` - liquid UV varnish and spot-UV coating are made by
   print-chemistry companies (ACTEGA, Flint, Sun Chemical, Zeller+Gmelin), none of them an
   authorized brand. UPM and Avery reference 'varnish' only as a coating already applied to

@@ -1968,7 +1968,7 @@ window.MSS_LABELS = [
  },
  {
   "id": "barcode-labels",
-  "name": "Barcode & Inventory Labels",
+  "name": "Barcode & Tracking Labels",
   "intro": "We print barcode and inventory labels on paper and film stocks in a range of finishes, plus metal and foil, so the code stays readable from the loading dock to the retail shelf. Send print ready barcode artwork or work with our in house design team on the label around it, and treat every spec below as a starting point you can change.",
   "use_cases": [
    "UPC codes for retail and grocery shelves",

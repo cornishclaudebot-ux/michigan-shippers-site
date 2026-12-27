@@ -56,7 +56,7 @@
     <a class="brand" href="index.html" aria-label="Michigan Shippers Supply home"><img src="images/logo-horizontal-light.webp?v=20261228" alt="Michigan Shippers Supply" /></a>
     <a class="nav-call" href="tel:+16169356680" aria-label="Call (616) 935-6680"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>(616) 935-6680</span></a>
     <a class="nav-cart" href="store.html#cart" data-cart-open hidden aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="cart-badge">0</span></a>
-    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">Menu</span></button>
+    <a class="nav-acct" href="account.html" aria-label="Orders and sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>
     <nav class="links" id="navLinks" aria-label="Main">
       <details class="nav-drop" name="navdrop">
         <summary>Labels<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
@@ -65,7 +65,7 @@
           <a href="labels-food-beverage.html">Food &amp; Beverage Labels</a>
           <a href="labels-foil-lids.html">Keurig-Compatible Foil Lids</a>
           <a href="labels-shipping-labels.html">Shipping &amp; Handling Labels</a>
-          <a href="labels-barcode-labels.html">Barcode &amp; Inventory Labels</a>
+          <a href="labels-barcode-labels.html">Barcode &amp; Tracking Labels</a>
           <a href="labels-inventory-dots.html">Inventory &amp; Color-Code Labels</a>
           <a href="labels-warning-safety.html">Warning &amp; Safety Labels</a>
           <a href="labels-asset-serial.html">Asset, Serial &amp; Compliance Labels</a>
@@ -100,97 +100,65 @@
       <div class="cta"><a class="btn btn-primary" href="#contact">Request a Free Quote</a><a class="btn btn-ghost" href="#types">See What We Print</a></div>
       <ul class="facts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No minimum, except foil lids</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Proof before we print</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Most orders ship in 10 days or less</li></ul>
     </div>
-    <div class="press" aria-hidden="true">
-      <svg class="printer" viewBox="0 0 390 200" xmlns="http://www.w3.org/2000/svg">
-    <!-- body -->
-    <rect x="34" y="40" width="322" height="118" rx="18" fill="#22364c"/>
-    <rect x="34" y="40" width="322" height="118" rx="18" fill="url(#sheen)"/>
-    <!-- top band -->
-    <rect x="34" y="40" width="322" height="22" rx="11" fill="#27405a"/>
-    <!-- top lid highlight -->
-    <rect x="46" y="48" width="298" height="8" rx="4" fill="rgba(255,255,255,.10)"/>
-    <!-- control panel -->
-    <rect x="250" y="74" width="86" height="50" rx="9" fill="#16222e"/>
-    <circle class="light" cx="270" cy="99" r="6" fill="#7bb6e6"/>
-    <rect x="286" y="88" width="40" height="5" rx="2.5" fill="#3a5570"/>
-    <rect x="286" y="100" width="30" height="5" rx="2.5" fill="#33495f"/>
-    <!-- print-head housing -->
-    <rect x="54" y="128" width="282" height="40" rx="10" fill="#16222e"/>
-    <!-- exit slot -->
-    <rect x="92" y="150" width="206" height="13" rx="6" fill="#0a121b"/>
-    <!-- scanning print head light -->
-    <rect class="scanner" x="186" y="152" width="18" height="9" rx="4" fill="#7bb6e6" opacity=".9"/>
-    <!-- feet -->
-    <rect x="74" y="158" width="20" height="20" rx="5" fill="#16222e"/>
-    <rect x="296" y="158" width="20" height="20" rx="5" fill="#16222e"/>
-    <defs>
-      <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#34506e"/>
-        <stop offset="1" stop-color="#1b2a3a"/>
-      </linearGradient>
-    </defs>
-  </svg>
-      <div class="ribbon"><div class="track">
-          <span class="pl lid"><img src="images/customers/crazy-cups-raspberry.webp?v=20261228" alt="" decoding="async" /></span>
-          <span class="pl "><img src="images/labels/fortinos.webp?v=20261228" alt="" decoding="async" /></span>
-          <span class="pl "><img src="images/labels/attention-earth-ground.webp?v=20261228" alt="" decoding="async" /></span>
-          <span class="pl lid"><img src="images/customers/brooklyn-bean.webp?v=20261228" alt="" decoding="async" /></span>
-          <span class="pl "><img src="images/labels/toms-food-markets.webp?v=20261228" alt="" decoding="async" /></span>
-      </div></div>
-    </div>
+    <div class="show"><img src="images/3d/hero.webp?v=20261228" alt="Real customer label artwork on rendered rolls, a jar and coffee pods" width="1100" height="880" fetchpriority="high" decoding="async" /></div>
   </section>
 
   <section class="sec wrap" id="types">
-    <h2>What are you labeling?</h2>
+    <div class="sec-head"><h2>What are you labeling?</h2><form class="label-find" role="search" hidden><label for="labelFind">Search every label</label><input id="labelFind" type="search" autocomplete="off" placeholder="Try candle jars, 4x6 or UPC" aria-controls="labelResults" /><div id="labelResults" class="label-results" aria-live="polite" hidden></div></form></div>
     <div class="types">
-      <a class="type" href="labels-product-labels.html"><span class="pic work"><img src="images/labels/fortinos.webp?v=20261228" alt="Fortino's label we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Product &amp; Brand Labels</b><small>Jars, bottles, tins, boxes and pouches</small></span></a>
-      <a class="type" href="labels-food-beverage.html"><span class="pic work"><img src="images/labels/toms-food-markets.webp?v=20261228" alt="Tom's Food Markets label we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Food &amp; Beverage Labels</b><small>Coffee, candy, sauces, deli and drinks</small></span></a>
-      <a class="type" href="labels-foil-lids.html"><span class="pic work"><img src="images/customers/crazy-cups-raspberry.webp?v=20261228" alt="Crazy Cups foil lid we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Keurig-Compatible Foil Lids</b><small>Single serve coffee, cocoa and tea pods</small></span></a>
-      <a class="type" href="labels-shipping-labels.html"><span class="pic"><img src="images/labels-stock/linerless-rolls-tile.webp?v=20261228" alt="Blank label rolls" loading="lazy" decoding="async" /></span><span class="tx"><b>Shipping &amp; Handling Labels</b><small>Cartons, pallets, parcels and freezers</small></span></a>
-      <a class="type" href="labels-barcode-labels.html"><span class="pic work"><img src="images/labels/videojet.webp?v=20261228" alt="Videojet part number label we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Barcode &amp; Inventory Labels</b><small>UPC, case, rack, bin and part numbers</small></span></a>
-      <a class="type" href="labels-inventory-dots.html"><span class="pic"><img src="images/labels-stock/colored-film-stock-tile.webp?v=20261228" alt="Colored film label stock" loading="lazy" decoding="async" /></span><span class="tx"><b>Inventory &amp; Color-Code Labels</b><small>Color dots, dates, status and numbers</small></span></a>
-      <a class="type" href="labels-warning-safety.html"><span class="pic work"><img src="images/labels/attention-earth-ground.webp?v=20261228" alt="Grounding attention label we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Warning &amp; Safety Labels</b><small>Hazard, electrical and equipment warnings</small></span></a>
-      <a class="type" href="labels-asset-serial.html"><span class="pic work"><img src="images/labels/carlon-meter.webp?v=20261228" alt="Carlon Meter serial plate we printed" loading="lazy" decoding="async" /></span><span class="tx"><b>Asset, Serial &amp; Compliance Labels</b><small>Model plates, serial numbers and tags</small></span></a>
+      <a class="type glass" href="labels-product-labels.html"><span class="pic"><img src="images/3d/roll-fortinos.webp?v=20261228" alt="Real Fortino's artwork on a rendered roll" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Product &amp; Brand Labels</b><small>Jars, bottles, tins, boxes and pouches</small></span></a>
+      <a class="type glass" href="labels-food-beverage.html"><span class="pic"><img src="images/3d/jar-toms.webp?v=20261228" alt="Real Tom's Food Markets artwork on a rendered jar" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Food &amp; Beverage Labels</b><small>Coffee, candy, sauces, deli and drinks</small></span></a>
+      <a class="type glass" href="labels-foil-lids.html"><span class="pic"><img src="images/3d/pod-crazy-cups-raspberry.webp?v=20261228" alt="Real Crazy Cups Raspberry Truffle lid artwork on a rendered pod" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Keurig-Compatible Foil Lids</b><small>Single serve coffee, cocoa and tea pods</small></span></a>
+      <a class="type glass" href="labels-shipping-labels.html"><span class="pic"><img src="images/3d/carton-aventics.webp?v=20261228" alt="Real Aventics artwork on a rendered carton" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Shipping &amp; Handling Labels</b><small>Cartons, pallets, parcels and freezers</small></span></a>
+      <a class="type glass" href="labels-barcode-labels.html"><span class="pic"><img src="images/3d/roll-videojet.webp?v=20261228" alt="Real Videojet artwork on a rendered roll" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Barcode &amp; Tracking Labels</b><small>UPC, case, rack, bin and part numbers</small></span></a>
+      <a class="type glass" href="labels-inventory-dots.html"><span class="pic"><img src="images/3d/dots.webp?v=20261228" alt="Color code dots on rendered rolls" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Inventory &amp; Color-Code Labels</b><small>Color dots, dates, status and numbers</small></span></a>
+      <a class="type glass" href="labels-warning-safety.html"><span class="pic"><img src="images/3d/panel-ground.webp?v=20261228" alt="Real grounding label artwork on a rendered equipment door" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Warning &amp; Safety Labels</b><small>Hazard, electrical and equipment warnings</small></span></a>
+      <a class="type glass" href="labels-asset-serial.html"><span class="pic"><img src="images/3d/panel-carlon.webp?v=20261228" alt="Real Carlon Meter artwork on a rendered equipment door" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>Asset, Serial &amp; Compliance Labels</b><small>Model plates, serial numbers and tags</small></span></a>
     </div>
-    <p class="after">Not sure which one? <a href="#contact">Tell us what it goes on</a> and we will point you to the right label.</p>
+    <p class="after">Not sure which one? <a href="#contact">Tell us what it goes on</a> and we will point you to the right label. Real customer artwork, shown on rendered products.</p>
   </section>
 
   <section class="sec wrap">
-    <h2>You have seen our work on the shelf</h2>
+    <h2>Real labels we printed</h2>
     <div class="work">
-      <figure><span><img src="images/customers/crazy-cups-coconut.webp?v=20261228" alt="Crazy Cups Island Rum Coconut lid" loading="lazy" decoding="async" /></span><figcaption>Crazy Cups</figcaption></figure>
-      <figure><span><img src="images/customers/lake-lodge.webp?v=20261228" alt="Green Mountain Lake and Lodge lid" loading="lazy" decoding="async" /></span><figcaption>Green Mountain</figcaption></figure>
-      <figure><span><img src="images/customers/brooklyn-bean.webp?v=20261228" alt="Brooklyn Bean Carnival cocoa lid" loading="lazy" decoding="async" /></span><figcaption>Brooklyn Bean</figcaption></figure>
-      <figure><span><img src="images/customers/mucho-gusto.webp?v=20261228" alt="Mucho Gusto cocoa lid" loading="lazy" decoding="async" /></span><figcaption>Mucho Gusto</figcaption></figure>
-      <figure><span><img src="images/labels/fortinos-red.webp?v=20261228" alt="Fortino's deli label" loading="lazy" decoding="async" /></span><figcaption>Fortino's</figcaption></figure>
-      <figure><span><img src="images/labels/aventics.webp?v=20261228" alt="Aventics compliance label" loading="lazy" decoding="async" /></span><figcaption>Aventics</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/crazy-cups-coconut.webp?v=20261228" alt="Crazy Cups label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Crazy Cups</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/lake-lodge.webp?v=20261228" alt="Green Mountain label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Green Mountain</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/brooklyn-bean.webp?v=20261228" alt="Brooklyn Bean label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Brooklyn Bean</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/mucho-gusto.webp?v=20261228" alt="Mucho Gusto label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Mucho Gusto</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass" style="width:88%"><img src="images/cut/fortinos-red.webp?v=20261228" alt="Fortino's label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Fortino's</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass" style="width:100%"><img src="images/cut/toms-food-markets.webp?v=20261228" alt="Tom's Food Markets label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Tom's Food Markets</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/carlon-meter.webp?v=20261228" alt="Carlon Meter label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Carlon Meter</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass" style="width:98%"><img src="images/cut/videojet.webp?v=20261228" alt="Videojet label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Videojet</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass" style="width:66%"><img src="images/cut/aventics.webp?v=20261228" alt="Aventics label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Aventics</figcaption></figure>
+      <figure><span class="cell"><span class="hold glass round"><img src="images/cut/crazy-cups-cherry.webp?v=20261228" alt="Crazy Cups label we printed" loading="lazy" decoding="async" /></span></span><figcaption>Crazy Cups</figcaption></figure>
     </div>
   </section>
 
   <section class="sec wrap">
     <h2>From your idea to the shelf</h2>
     <ol class="steps">
-      <li><h3>Tell us what you need</h3><p>Send artwork, a sketch or a sentence. Our design team fills in the rest.</p></li>
-      <li><h3>Approve your proof</h3><p>You see exactly what you are getting before anything goes to press.</p></li>
-      <li><h3>We print and ship</h3><p>Digital press for short runs, flexographic for long ones, shipped across the entire United States.</p></li>
+      <li class="glass"><h3>Tell us what you need</h3><p>Send artwork, a sketch or a sentence. Our design team fills in the rest.</p></li>
+      <li class="glass"><h3>Approve your proof</h3><p>You see exactly what you are getting before anything goes to press.</p></li>
+      <li class="glass"><h3>We print and ship</h3><p>Digital press for short runs, flexographic for long ones, shipped across the entire United States.</p></li>
     </ol>
   </section>
 
   <section class="sec wrap">
-    <div class="gold">
+    <div class="gold glass">
       <div>
         <p class="eyebrow">Managed inventory and just in time printing</p>
         <h2>White glove label management, built around one business, yours.</h2>
         <p>Keep a day's or a week's supply on your shelf. We hold the rest and print to your real demand, with one dedicated specialist who knows your products and your timing.</p>
+        <a class="btn btn-gold" href="quote.html?type=managed">Request a Private Consultation</a>
       </div>
-      <a class="btn btn-gold" href="quote.html?type=managed">Request a Private Consultation</a>
+      <img class="shelf" src="images/3d/shelf.webp?v=20261228" alt="Real customer label artwork on rendered rolls" width="760" height="760" loading="lazy" decoding="async" />
     </div>
   </section>
 
   <section class="sec wrap" id="contact">
     <h2>Get your free quote</h2>
     <div class="quote">
-      <form id="quoteForm" method="POST" enctype="multipart/form-data" action="/thanks.html">
+      <form id="quoteForm" class="glass" method="POST" enctype="multipart/form-data" action="/thanks.html">
         <input type="hidden" name="form-name" value="quote" />
         <input type="hidden" name="source" id="source" />
         <p hidden><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -205,7 +173,7 @@
               <option value="Food &amp; Beverage Labels" data-id="food-beverage">Food &amp; Beverage Labels</option>
               <option value="Keurig-Compatible Foil Lids" data-id="foil-lids">Keurig-Compatible Foil Lids</option>
               <option value="Shipping &amp; Handling Labels" data-id="shipping-labels">Shipping &amp; Handling Labels</option>
-              <option value="Barcode &amp; Inventory Labels" data-id="barcode-labels">Barcode &amp; Inventory Labels</option>
+              <option value="Barcode &amp; Tracking Labels" data-id="barcode-labels">Barcode &amp; Tracking Labels</option>
               <option value="Inventory &amp; Color-Code Labels" data-id="inventory-dots">Inventory &amp; Color-Code Labels</option>
               <option value="Warning &amp; Safety Labels" data-id="warning-safety">Warning &amp; Safety Labels</option>
               <option value="Asset, Serial &amp; Compliance Labels" data-id="asset-serial">Asset, Serial &amp; Compliance Labels</option>
@@ -244,7 +212,7 @@
         <input name="label_type"><input name="quantity"><input name="deadline"><textarea name="message"></textarea><input name="source"><input name="bot-field">
         <input type="file" name="attachment1"><input type="file" name="attachment2"><input type="file" name="attachment3"><input type="file" name="attachment4"><input type="file" name="attachment5">
       </form>
-      <aside class="reach">
+      <aside class="reach glass">
         <h3>Rather talk to a person?</h3>
         <a href="tel:+16169356680"><small>Call</small>(616) 935-6680</a>
         <a href="tel:+18004424639"><small>Toll free</small>(800) 442-4639</a>
@@ -267,7 +235,7 @@
       <a href="labels-food-beverage.html">Food &amp; Beverage Labels</a>
       <a href="labels-foil-lids.html">Keurig-Compatible Foil Lids</a>
       <a href="labels-shipping-labels.html">Shipping &amp; Handling Labels</a>
-      <a href="labels-barcode-labels.html">Barcode &amp; Inventory Labels</a>
+      <a href="labels-barcode-labels.html">Barcode &amp; Tracking Labels</a>
       <a href="labels-inventory-dots.html">Inventory &amp; Color-Code Labels</a>
       <a href="labels-warning-safety.html">Warning &amp; Safety Labels</a>
       <a href="labels-asset-serial.html">Asset, Serial &amp; Compliance Labels</a>
@@ -291,9 +259,12 @@
     <div class="legal">&copy; 1969 to 2026 Michigan Shippers Supply, Inc. All rights reserved.</div>
   </div>
 </footer>
+<nav class="tabs bar" aria-label="Quick menu"><a href="index.html" class="tab-home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="labels.html" class="tab-labels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3H20a1 1 0 0 1 1 1v7.4a2 2 0 0 1-.6 1.4l-8 8a2 2 0 0 1-2.8 0l-6.4-6.4a2 2 0 0 1 0-2.8l8-8a2 2 0 0 1 1.4-.6z"/><circle cx="16.5" cy="7.5" r="1.3"/></svg><span>Labels</span></a><a href="store.html" class="tab-store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg><span>Shop</span></a><a href="tel:+16169356680" class="tab-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call</span></a><a href="#contact" class="tab-quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Quote</span></a></nav>
 <script defer src="site.js?v=20261228"></script>
 <script defer src="quote-list.js?v=20261228"></script>
 <script defer src="quote-form.js?v=20261228"></script>
+<script defer src="stage.js?v=20261228"></script>
+<script defer src="finder.js?v=20261228"></script>
 <script defer src="chat.js?v=20261228"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { V, header, footer, ANALYTICS, esc } = require('./partials.js');
+const { V, header, tabs, footer, ANALYTICS, esc } = require('./partials.js');
 
 function load(file, key) {
   const box = { window: {} };
@@ -20,32 +20,55 @@ const ART = load('tools/product-art.js', 'MSS_ART');
 const VARIANTS = load('shopify.js', 'MSS_SHOP').variants;
 const SITE = 'https://michiganshippers.com';
 
-/* Tile picture and one line for each label type. work = a real label we printed, always shown whole. */
-const TILE = {
-  'product-labels': { img: 'images/labels/fortinos.webp', work: 1, alt: "Fortino's label we printed", line: 'Jars, bottles, tins, boxes and pouches' },
-  'food-beverage': { img: 'images/labels/toms-food-markets.webp', work: 1, alt: "Tom's Food Markets label we printed", line: 'Coffee, candy, sauces, deli and drinks' },
-  'foil-lids': { img: 'images/customers/crazy-cups-raspberry.webp', work: 1, alt: 'Crazy Cups foil lid we printed', line: 'Single serve coffee, cocoa and tea pods' },
-  'shipping-labels': { img: 'images/labels-stock/linerless-rolls-tile.webp', alt: 'Blank label rolls', line: 'Cartons, pallets, parcels and freezers' },
-  'barcode-labels': { img: 'images/labels/videojet.webp', work: 1, alt: 'Videojet part number label we printed', line: 'UPC, case, rack, bin and part numbers' },
-  'inventory-dots': { img: 'images/labels-stock/colored-film-stock-tile.webp', alt: 'Colored film label stock', line: 'Color dots, dates, status and numbers' },
-  'warning-safety': { img: 'images/labels/attention-earth-ground.webp', work: 1, alt: 'Grounding attention label we printed', line: 'Hazard, electrical and equipment warnings' },
-  'asset-serial': { img: 'images/labels/carlon-meter.webp', work: 1, alt: 'Carlon Meter serial plate we printed', line: 'Model plates, serial numbers and tags' },
+const { MODELS, HERO, SHELF } = require('./models.js');
+/* One line for each label type. The picture is the first model in tools/models.js. */
+const LINE = {
+  'product-labels': 'Jars, bottles, tins, boxes and pouches', 'food-beverage': 'Coffee, candy, sauces, deli and drinks', 'foil-lids': 'Single serve coffee, cocoa and tea pods',
+  'shipping-labels': 'Cartons, pallets, parcels and freezers', 'barcode-labels': 'UPC, case, rack, bin and part numbers', 'inventory-dots': 'Color dots, dates, status and numbers',
+  'warning-safety': 'Hazard, electrical and equipment warnings', 'asset-serial': 'Model plates, serial numbers and tags',
 };
-CATS.forEach(c => { if (!TILE[c.id]) throw new Error('no tile for ' + c.id); });
+CATS.forEach(c => { if (!LINE[c.id] || !MODELS[c.id]) throw new Error('no tile for ' + c.id); });
+const still = m => m.pic;
+
+/* the product picture. stage.js lets a visitor turn it; without scripts the still stays */
+function stage(list, o) {
+  const data = list.map(m => { const { id, ...rest } = m;
+    // A missing angle must not break the still or offer a turn that cannot finish.
+    if (rest.turn && !Array.from({ length: 25 }, (_, i) =>
+        path.join(ROOT, rest.turn, String(i).padStart(2, '0') + '.webp')
+      ).every(f => fs.existsSync(f) && fs.statSync(f).size > 0)) delete rest.turn;
+    if (rest.turn) { rest.still = rest.pic; rest.pic = rest.turn + '12.webp'; } // same framing as the angles, so nothing jumps
+    return rest; });
+  const first = `<img src="${data[0].pic}${V}" alt="${esc(list[0].cap)}" width="760" height="760" decoding="async"${o.eager ? ' fetchpriority="high"' : ''} />`;
+  const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return `<div class="stage ${o.cls}" data-stage="${esc(JSON.stringify(data))}" data-v="${V}">
+      <div class="st-view">${first}</div>
+      <div class="st-bar"><p class="st-cap" role="status">${esc(list[0].cap)}</p><div class="st-turn" hidden><button type="button" data-turn="-1" aria-label="Turn left">${ARROW('<path d="M15 5l-7 7 7 7"/>')}</button><button type="button" data-turn="0" aria-label="Face front">${ARROW('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>')}</button><button type="button" data-turn="1" aria-label="Turn right">${ARROW('<path d="M9 5l7 7-7 7"/>')}</button></div></div>
+${list.length > 1 ? `      <div class="st-pics">${list.map((m, i) => `<button type="button" data-pick aria-pressed="${!i}" aria-label="${esc(m.cap)}"><img src="${still(m)}${V}" alt="" width="64" height="64" loading="lazy" decoding="async" /></button>`).join('')}</div>` : ''}
+    </div>`;
+}
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 const facts = list => `<ul class="facts">${list.map(t => `<li>${CHECK}${t}</li>`).join('')}</ul>`;
 
 const tiles = () => `<div class="types">
-${CATS.map(c => { const t = TILE[c.id]; return `      <a class="type" href="labels-${c.id}.html"><span class="pic${t.work ? ' work' : ''}"><img src="${t.img}${V}" alt="${esc(t.alt)}" loading="lazy" decoding="async" /></span><span class="tx"><b>${esc(c.name)}</b><small>${esc(t.line)}</small></span></a>`; }).join('\n')}
+${CATS.map(c => { const m = MODELS[c.id][0]; return `      <a class="type glass" href="labels-${c.id}.html"><span class="pic"><img src="${still(m)}${V}" alt="${esc(m.cap)}" width="760" height="760" loading="lazy" decoding="async" /></span><span class="tx"><b>${esc(c.name)}</b><small>${esc(LINE[c.id])}</small></span></a>`; }).join('\n')}
     </div>`;
+
+/* real labels, each on its own piece of glass. w = share of the square it sits in */
+const WORK = [['crazy-cups-coconut', 'Crazy Cups', 1], ['lake-lodge', 'Green Mountain', 1], ['brooklyn-bean', 'Brooklyn Bean', 1], ['mucho-gusto', 'Mucho Gusto', 1], ['fortinos-red', "Fortino's", 0, 88], ['toms-food-markets', "Tom's Food Markets", 0, 100],
+  ['carlon-meter', 'Carlon Meter', 1], ['videojet', 'Videojet', 0, 98], ['aventics', 'Aventics', 0, 66], ['crazy-cups-cherry', 'Crazy Cups', 1]];
+const work = () => `<div class="work">
+${WORK.map(([f, n, round, w]) => `      <figure><span class="cell"><span class="hold glass${round ? ' round' : ''}"${w ? ` style="width:${w}%"` : ''}><img src="images/cut/${f}.webp${V}" alt="${esc(n)} label we printed" loading="lazy" decoding="async" /></span></span><figcaption>${esc(n)}</figcaption></figure>`).join('\n')}
+    </div>`;
+const FIND = `<form class="label-find" role="search" hidden><label for="labelFind">Search every label</label><input id="labelFind" type="search" autocomplete="off" placeholder="Try candle jars, 4x6 or UPC" aria-controls="labelResults" /><div id="labelResults" class="label-results" aria-live="polite" hidden></div></form>`;
 
 /* ---------- quote form, one copy used on home and on the quote page ---------- */
 const TYPES = CATS.map(c => [c.id, c.name]).concat([
   ['several', 'Several label types'], ['managed', 'Managed inventory program'], ['design', 'Label design help'], ['supplies', 'Printers, ribbons or supplies'],
 ]);
-const FORM = `<form id="quoteForm" method="POST" enctype="multipart/form-data" action="/thanks.html">
+const FORM = `<form id="quoteForm" class="glass" method="POST" enctype="multipart/form-data" action="/thanks.html">
         <input type="hidden" name="form-name" value="quote" />
         <input type="hidden" name="source" id="source" />
         <p hidden><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
@@ -88,7 +111,7 @@ ${TYPES.map(t => `              <option value="${esc(t[1])}" data-id="${t[0]}">$
         <input name="label_type"><input name="quantity"><input name="deadline"><textarea name="message"></textarea><input name="source"><input name="bot-field">
         <input type="file" name="attachment1"><input type="file" name="attachment2"><input type="file" name="attachment3"><input type="file" name="attachment4"><input type="file" name="attachment5">
       </form>`;
-const CONTACT = `<aside class="reach">
+const CONTACT = `<aside class="reach glass">
         <h3>Rather talk to a person?</h3>
         <a href="tel:+16169356680"><small>Call</small>(616) 935-6680</a>
         <a href="tel:+18004424639"><small>Toll free</small>(800) 442-4639</a>
@@ -111,6 +134,9 @@ const FAQ = [
 const FAQ_HTML = FAQ.map(q => `      <details class="faq-item"><summary>${esc(q[0])}</summary><div class="faq-a">${esc(q[1])}</div></details>`).join('\n');
 const FAQ_LD = `<script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }, null, 1)}\n</script>`;
 
+/* what the shop search looks at. Category titles cover several kinds of item, so name the real one. */
+const terms = (c, it) => [it.name, it.sub, it.tag, c.id === 'printers' ? (it.id.startsWith('printhead') ? 'printhead' : 'label printers') : c.id === 'markers' ? (it.id.startsWith('pm-') ? 'paint markers' : 'coding') : c.name].join(' ').toLowerCase();
+
 /* ---------- shop, stamped as real HTML so it shows without scripts ---------- */
 /* No price is printed here. Pages start as quote only and store.js adds live prices and Add to Cart. */
 const buyable = it => it.price > 0 && !!VARIANTS[it.id];
@@ -122,9 +148,9 @@ ${c.items.map(it => {
     const pic = it.img ? `<img src="${it.img}${V}" alt="${esc(it.name)}" loading="lazy" decoding="async" />` : (ART[it.id] ? `<div class="pic-art">${ART[it.id]}</div>` : ICONS[c.id]);
     const type = it.id === 'cu-managed' ? 'managed' : it.id === 'cu-lids' ? 'foil-lids' : c.id === 'custom' ? '' : 'supplies';
     const href = 'quote.html?' + (type ? 'type=' + type + '&amp;' : '') + 'item=' + encodeURIComponent(it.name);
-    const price = buy ? '<div class="price q" data-price>Quoted to you</div>' : '<div class="price q">Quoted to you</div>';
+    const price = buy ? '<div class="price q" data-price>Priced by quote</div>' : '<div class="price q">Priced by quote</div>';
     const act = `${buy ? `<button class="add" type="button" data-add="${it.id}" hidden disabled aria-label="Add ${esc(it.name)} to cart">Add to Cart</button>` : ''}<a class="add quote" href="${href}"${buy ? ' data-ask' : ''} aria-label="Get a quote for ${esc(it.name)}">Get a Quote</a>`;
-    return `      <article class="prod-card" data-item data-find="${esc((it.name + ' ' + it.sub + ' ' + it.tag + ' ' + c.name).toLowerCase())}"><div class="pic${it.img ? '' : ' draw'}">${pic}</div><div class="body"><h3 class="nm">${esc(it.name)}</h3><p class="sub">${esc(it.sub)}</p><div class="row">${price}${act}</div></div></article>`;
+    return `      <article class="prod-card glass" data-item data-find="${esc(terms(c, it))}">${it.img ? `<button class="pic" type="button" data-view="${it.id}" data-pics="${esc(JSON.stringify([it.img, ...(it.more || [])]))}" aria-label="Look closer at ${esc(it.name)}">${pic}${it.more ? `<span class="n">${it.more.length + 1} photos</span>` : ''}</button>` : `<div class="pic draw">${pic}</div>`}<div class="body"><h3 class="nm">${esc(it.name)}</h3><p class="sub">${esc(it.sub)}</p><div class="row">${price}${act}</div></div></article>`;
   }).join('\n')}
     </div>
   </section>`).join('\n');
@@ -167,6 +193,7 @@ ${header(CATS, o.on || '', quoteHref)}
 ${o.main}
 </main>
 ${footer(CATS, quoteHref)}
+${tabs(o.on || '', quoteHref)}
 <script defer src="site.js${V}"></script>
 ${(o.js || []).map(j => `<script defer src="${j}${V}"></script>`).join('\n')}
 <script defer src="chat.js${V}"></script>
@@ -182,9 +209,11 @@ function attrs(c, v, s) {
 const plural = (w, n) => n === 1 ? w : /(sh|ch|s|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
 const num = n => n.toLocaleString('en-US');
 
+const specId = v => 'spec-' + v.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+
 function spec(c, v, i) {
   const n = (v.subs || []).length, id = `opt-${i}`;
-  return `      <li class="spec">
+  return `      <li class="spec" id="${specId(v)}" tabindex="-1">
         <div class="sp-main">
           <h3>${esc(v.label)}${v.min_order ? `<span class="min">${num(v.min_order)} minimum</span>` : ''}</h3>
           <p>${esc(v.typical_use)}</p>
@@ -202,14 +231,14 @@ ${n ? `        <div class="opts" id="${id}" hidden>
 }
 
 function category(c) {
-  const lids = c.variants.filter(v => v.min_order), t = TILE[c.id];
+  const lids = c.variants.filter(v => v.min_order);
   const min = lids.length ? num(lids[0].min_order) : '';
   const minFact = !lids.length ? 'No minimum' : lids.length > 1 ? `Foil lids from ${min}, no minimum on the rest` : `Foil pod lids from ${min}, no minimum on the rest`;
   const file = `labels-${c.id}.html`;
   const desc = `${c.seo} from Michigan Shippers Supply in Spring Lake, Michigan. ${c.variants.length} common specs, printed to order. Most orders ship in 10 days or less across the United States.`;
   const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Labels', '/labels.html'], [c.name, '/' + file]].map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b[0], item: SITE + b[1] })) })}</script>`;
   return page({
-    file, title: `${c.seo} | Michigan Shippers Supply`, desc, on: 'labels', quoteHref: `quote.html?type=${c.id}`, head: ld, js: ['quote-list.js'],
+    file, title: `${c.seo} | Michigan Shippers Supply`, desc, on: 'labels', quoteHref: `quote.html?type=${c.id}`, head: ld, js: ['quote-list.js', 'stage.js'],
     main: `  <section class="cat-top wrap">
     <div>
       <nav class="crumbs" aria-label="Breadcrumb"><a href="labels.html">All labels</a> / <span>${esc(c.name)}</span></nav>
@@ -217,13 +246,13 @@ function category(c) {
       <p class="lead">Pick the closest spec and add it to your quote. Every size, material and finish can change, because we print to order.</p>
       ${facts([minFact, 'Proof before we print', 'Most orders ship in 10 days or less'])}
     </div>
-    <span class="pic${t.work ? ' work' : ''}"><img src="${t.img}${V}" alt="${esc(t.alt)}" decoding="async" /></span>
+    ${stage(MODELS[c.id], { cls: 'glass', eager: 1 })}
   </section>
   <section class="wrap specs" aria-label="Common specs">
-    <ul>
+    <ul class="glass">
 ${c.variants.map((v, i) => spec(c, v, i)).join('\n')}
     </ul>
-    <div class="custom">
+    <div class="custom glass">
       <div><h2>Need something else?</h2><p>Tell us the size and what it goes on. Our design team will work it out with you.</p></div>
       <a class="btn btn-ghost" href="quote.html?type=${c.id}">Describe What You Need</a>
     </div>
@@ -234,7 +263,7 @@ ${c.variants.map((v, i) => spec(c, v, i)).join('\n')}
 
 /* ---------- write everything ---------- */
 const src = f => fs.readFileSync(path.join(__dirname, 'pages', f), 'utf8');
-const SLOTS = { TILES: tiles, FORM: () => FORM, CONTACT: () => CONTACT, FAQ: () => FAQ_HTML, SHOP: shopHtml, V: () => V,
+const SLOTS = { TILES: tiles, WORK: work, FIND: () => FIND, HERO: () => `<div class="show"><img src="${HERO.pic}${V}" alt="${esc(HERO.cap)}" width="1100" height="880" fetchpriority="high" decoding="async" /></div>`, SHELF: () => `<img class="shelf" src="${still(SHELF)}${V}" alt="${esc(SHELF.cap)}" width="760" height="760" loading="lazy" decoding="async" />`, FORM: () => FORM, CONTACT: () => CONTACT, FAQ: () => FAQ_HTML, SHOP: shopHtml, V: () => V,
   CHIPS: () => CATALOG.map(c => `<a href="#cat-${c.id}">${esc(c.name.replace('Thermal-Transfer ', '').replace(' & Printheads', '').replace('Paint ', '').replace(' Orders & Services', '').replace('Label ', '').replace('UV Varnish & ', '').replace('Rollers & ', '').replace(' & Coding', '').replace(' & Scanning', ''))}</a>`).join(''),
   FACTS: () => facts(['No minimum, except foil lids', 'Proof before we print', 'Most orders ship in 10 days or less']) };
 const fill = s => s.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { if (!SLOTS[k]) throw new Error('unknown slot ' + m); return SLOTS[k](); });
@@ -244,16 +273,17 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@type': 'LocalBusiness', '
 </script>`;
 
 const PAGES = [
-  { file: 'index.html', title: 'Michigan Shippers Supply | Custom Labels and Foil Lids, Spring Lake MI', desc: 'Custom labels designed and printed in Spring Lake, Michigan by a family business since 1969. Product, food, shipping, barcode and safety labels, plus Keurig compatible foil lids. Free quotes, shipping across the United States.', head: LD_BUSINESS, js: ['quote-list.js', 'quote-form.js'], quoteHref: '#contact', body: 'home' },
-  { file: 'quote.html', title: 'Get a Free Label Quote | Michigan Shippers Supply', desc: 'Request a free custom label quote. Send your artwork or just the idea, and our team in Spring Lake, Michigan will help with the rest.', js: ['quote-list.js', 'quote-form.js'], quoteHref: '#contact' },
-  { file: 'labels.html', title: 'Custom Label Types | Michigan Shippers Supply', desc: 'Compare the eight kinds of custom label we print: product, food and beverage, foil lids, shipping, barcode, inventory, warning and asset labels. No minimum except foil lids.', on: 'labels', head: FAQ_LD, js: ['quote-list.js'] },
-  { file: 'store.html', title: 'Shop Label Printers, Ribbons and Supplies | Michigan Shippers Supply', desc: 'Shop thermal printers, ribbons, paint markers, applicators, coatings, barcode scanners and label software. Shipping across the United States.', on: 'store', css: 'store.css', js: ['catalog.js', 'shopify.js', 'store.js'] },
+  { file: 'index.html', title: 'Michigan Shippers Supply | Custom Labels and Foil Lids, Spring Lake MI', desc: 'Custom labels designed and printed in Spring Lake, Michigan by a family business since 1969. Product, food, shipping, barcode and safety labels, plus Keurig compatible foil lids. Free quotes, shipping across the United States.', on: 'home', head: LD_BUSINESS, js: ['quote-list.js', 'quote-form.js', 'stage.js', 'finder.js'], quoteHref: '#contact', body: 'home' },
+  { file: 'quote.html', title: 'Get a Free Label Quote | Michigan Shippers Supply', desc: 'Request a free custom label quote. Send your artwork or just the idea, and our team in Spring Lake, Michigan will help with the rest.', on: 'quote', js: ['quote-list.js', 'quote-form.js'], quoteHref: '#contact' },
+  { file: 'labels.html', title: 'Custom Label Types | Michigan Shippers Supply', desc: 'Compare the eight kinds of custom label we print: product, food and beverage, foil lids, shipping, barcode, inventory, warning and asset labels. No minimum except foil lids.', on: 'labels', head: FAQ_LD, js: ['quote-list.js', 'finder.js'] },
+  { file: 'store.html', title: 'Shop Label Printers, Ribbons and Supplies | Michigan Shippers Supply', desc: 'Shop thermal printers, ribbons, paint markers, applicators, coatings, barcode scanners and label software. Shipping across the United States.', on: 'store', css: 'store.css', js: ['catalog.js', 'shopify.js', 'finder.js', 'store.js'] },
   { file: 'account.html', title: 'Orders and Sign In | Michigan Shippers Supply', desc: 'Sign in to see your supply orders and carrier tracking.', on: 'account', css: 'store.css', js: ['catalog.js', 'shopify.js', 'store.js'] },
   { file: 'thanks.html', title: 'Request Received | Michigan Shippers Supply', desc: 'Your quote request is with our team.', noindex: 1 },
   { file: 'privacy.html', title: 'Privacy | Michigan Shippers Supply', desc: 'What this website collects, and what it does not.' },
   { file: '404.html', title: 'Page Not Found | Michigan Shippers Supply', desc: 'That page is not here.', noindex: 1, abs: 1 },
 ];
-const out = {};
+/* what finder.js searches: the label catalog, never a price or stock */
+const out = { 'label-index.js': 'window.MSS_FIND=' + JSON.stringify(CATS.flatMap(c => c.variants.map(v => [v.label, c.name, `labels-${c.id}.html#${specId(v)}`, [...new Set([v.typical_use, v.size, v.format, v.material, v.adhesive, ...v.subs.map(x => x.label + ' ' + x.detail)].join(' ').toLowerCase().split(/\s+/))].join(' '), v.min_order ? 1 : 0]))) + ';\n' };
 PAGES.forEach(p => { out[p.file] = page(Object.assign({}, p, { main: fill(src(p.file)).trimEnd() })); });
 CATS.forEach(c => { out[`labels-${c.id}.html`] = category(c); });
 out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.filter(p => !p.noindex && p.file !== 'account.html').map(p => p.file === 'index.html' ? '' : p.file).concat(CATS.map(c => `labels-${c.id}.html`)).map(f => `  <url><loc>${SITE}/${f}</loc></url>`).join('\n')}\n</urlset>\n`;

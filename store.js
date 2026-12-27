@@ -5,7 +5,7 @@
    and if it never answers, every product is a quote item. Checkout itself happens on Shopify. */
 (function(){
   "use strict";
-  var ICONS=window.MSS_ICONS||{}, map=(window.MSS_SHOP&&window.MSS_SHOP.variants)||{}, byId={}, state='loading';
+  var ICONS=window.MSS_ICONS||{}, map=(window.MSS_SHOP&&window.MSS_SHOP.variants)||{}, byId={}, state='loading', zoom=null;
   (window.MSS_CATALOG||[]).forEach(function(c){ c.items.forEach(function(it){ it.cat=c.id; byId[it.id]=it; }); });
   var $=function(id){ return document.getElementById(id); };
   var all=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
@@ -39,34 +39,83 @@
       var live=state==='live'&&it.live;
       b.hidden=!live; ask.hidden=live; b.disabled=!sellable(it);
       pr.className=live?'price':'price q';
-      if(!live){ pr.textContent=state==='loading'?'Checking price\u2026':'Quoted to you'; return; }
+      if(!live){ pr.textContent=state==='loading'?'Checking price\u2026':'Priced by quote'; return; }
       pr.innerHTML=(it.from?'<small>from</small>':'')+money(it.price)+(it.unit?'<small>'+esc(it.unit)+'</small>':'');
       if(it.soldOut) b.textContent='Sold Out';
     });
     var n=$('shopNote'); if(n) n.hidden=state!=='down';
+    if(zoom&&zoom.open) zoomAct();
   }
 
   /* ---------------- search ---------------- */
   var find=$('shopFind');
   if(find){
-    var search=function(){
-      var words=find.value.toLowerCase().split(/\s+/).filter(Boolean), total=0;
-      all('[data-cat]').forEach(function(sec){
-        var n=0;
-        all('[data-item]',sec).forEach(function(c){
-          var ok=words.every(function(w){ return c.getAttribute('data-find').indexOf(w)>-1; });
-          c.hidden=!ok; if(ok) n++;
-        });
-        sec.hidden=!n; total+=n;
-      });
-      $('findNone').hidden=!!total;
-      $('findCount').textContent=words.length?total+(total===1?' product':' products'):'';
-      $('chips').hidden=!!words.length;
+    var plain=function(t){
+      return t.toLowerCase().replace(/\bprint[\s-]*heads?\b/g,'printhead').replace(/\bbar[\s-]*code/g,'barcode').replace(/\bpaint pens?\b/g,'paint marker')
+        .replace(/\bprinter ribbons?\b/g,'ribbon').replace(/\bk[\s-]*cups?\b/g,'keurig').replace(/\b([a-z]{3,})s\b/g,'$1').replace(/(\d)\s*["\u201d]?\s*(?:[x\u00d7]|by)\s*(?=\d)/g,'$1x').replace(/[^a-z0-9.]+/g,' ').trim();
     };
+    var cards=all('[data-item]').map(function(c){ var t=plain(c.getAttribute('data-find')); return {el:c,words:t.split(' '),joined:t.replace(/ /g,'')}; }), turn=0;
+    var search=function(){
+      var q=find.value, words=plain(q).split(' ').filter(Boolean), total=0, mine=++turn;
+      cards.forEach(function(c){
+        c.el.hidden=!words.every(function(w){ return c.words.some(function(t){ return t.indexOf(w)===0; })||(w.length>2&&c.joined.indexOf(w)>-1); });
+        if(!c.el.hidden) total++;
+      });
+      all('[data-cat]').forEach(function(sec){ sec.hidden=!sec.querySelector('[data-item]:not([hidden])'); });
+      $('findCount').textContent=words.length&&total?total+(total===1?' product':' products'):'';
+      $('chips').hidden=!!words.length;
+      $('findNone').hidden=true;
+      if(!window.mssShowLabels) return void($('findNone').hidden=!!total);
+      mssShowLabels(total?'':q,true).catch(function(){ return false; }).then(function(labels){ if(mine===turn) $('findNone').hidden=!!total||labels; });
+    };
+    /* the menu can point at a category the search is hiding */
+    document.addEventListener('click',function(e){ var a=e.target.closest('a[href*="#cat-"]'); if(a&&find.value&&a.pathname===location.pathname){ find.value=''; search(); } });
     find.addEventListener('input',search);
     find.form.addEventListener('submit',function(e){ e.preventDefault(); find.blur(); });
     if(find.value) search();
   }
+
+  /* ---------------- look closer: every photo of one product, without leaving the shop ---------------- */
+  /* the same price and button as the card, and again when the live catalog answers */
+  /* Product photos do not represent separate Shopify variants. */
+  function updateRequest(){
+    var id=zoom.from.querySelector('[data-view]').dataset.view;
+    var link=zoom.querySelector('.option-request'), item=byId[id];
+    if(!link) return;
+    var color={'tt-color.webp':'Red','tt-color-blue.webp':'Blue','tt-color-green.webp':'Green','tt-color-white.webp':'White'}[zoom.querySelector('.zoom-pic img').src.split('?')[0].split('/').pop()];
+    if(color && id==='tt-color'){
+      link.textContent='Request '+color.toLowerCase()+' ribbon';
+      link.href='quote.html?type=supplies&item='+encodeURIComponent(item.name+', '+color);
+      zoom.querySelector('.zoom-pic img').alt=color+' specialty resin ribbon';
+      zoom.querySelector('p').textContent='For a specific color, request a quote. Adding to cart does not select a color.';
+    }else if(id==='printhead-203'||id==='app-roller'){
+      link.textContent='Check compatibility before ordering';
+      link.href='quote.html?type=supplies&item='+encodeURIComponent(item.name+'. Please confirm fit for my '+(id==='app-roller'?'applicator':'printer')+' model');
+    }else{link.remove();}
+  }
+  function zoomAct(){
+    var act=zoom.querySelector('.zoom-act'), go=zoom.from.querySelector('.add:not([hidden])').cloneNode(true), had=act.contains(document.activeElement);
+    go.removeAttribute('data-add'); act.textContent=''; act.appendChild(zoom.from.querySelector('.price').cloneNode(true)); act.appendChild(go); if(had) go.focus();
+  }
+  function look(b){
+    if(!window.HTMLDialogElement) return;
+    var card=b.closest('.prod-card'), pics=JSON.parse(b.getAttribute('data-pics')), name=card.querySelector('.nm').textContent, v=(b.querySelector('img').src.split('?')[1]||'');
+    if(!zoom){
+      zoom=document.createElement('dialog'); zoom.className='zoom'; zoom.setAttribute('aria-labelledby','zoomName'); document.body.appendChild(zoom);
+      zoom.addEventListener('click',function(e){
+        if(e.target===zoom||e.target.closest('.zoom-x')) return zoom.close();
+        var t=e.target.closest('[data-pic]'); if(t) zoom.showPhoto(+t.getAttribute('data-pic'));
+        if(e.target.closest('.zoom-act .add:not(.quote)')){ var src=zoom.from; zoom.close(); src.querySelector('[data-add]').click(); }
+      });
+    }
+    var show=zoom.showPhoto=function(i){ zoom.querySelector('.zoom-pic img').src=pics[i]+'?'+v; updateRequest(); all('[data-pic]',zoom).forEach(function(t,j){ t.setAttribute('aria-pressed',j===i?'true':'false'); }); };
+    zoom.from=card;
+    zoom.innerHTML='<button class="zoom-x" type="button" aria-label="Close">&times;</button><div class="zoom-pic"><img alt="'+esc(name)+'"></div>'+
+      (pics.length>1?'<div class="st-pics">'+pics.map(function(p,i){ return '<button type="button" data-pic="'+i+'" aria-label="Photo '+(i+1)+' of '+pics.length+'"><img src="'+esc(p)+'?'+v+'" alt=""></button>'; }).join('')+'</div>':'')+
+      '<h2 id="zoomName">'+esc(name)+'</h2><p>'+esc(card.querySelector('.sub').textContent)+'</p><a class="add quote option-request"></a><div class="zoom-act"></div>';
+    zoomAct(); show(0); zoom.showModal(); track('product-look',{item:b.getAttribute('data-view')});
+  }
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-view]'); if(b) look(b); });
 
   /* ---------------- cart ---------------- */
   var drawer=$('cartDrawer'), overlay=$('cartOverlay'), back=null;

@@ -100,7 +100,7 @@
   function viaNetlify(v,files){
     var fd=new FormData();
     fd.append('form-name','quote');
-    fd.append('subject','New label quote request from michiganshippers.com');
+    fd.append('subject',('NEW QUOTE REQUEST: '+[v.name,v.company,v.label_type].filter(Boolean).join(', ')).replace(/[\r\n]+/g,' ').slice(0,150));
     FIELDS.forEach(function(k){ fd.append(k,v[k]); });
     files.forEach(function(f,i){ fd.append('attachment'+(i+1),f,f.name); });
     return timed('/',{method:'POST',body:fd},60000).then(function(r){

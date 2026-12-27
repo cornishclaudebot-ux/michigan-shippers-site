@@ -4,25 +4,9 @@
    The list is cleared only by the visitor or by quote-form.js after a confirmed send. */
 (function(){
   "use strict";
-  var KEY='mssQuoteList';
-  var S='localStorage', kept=true;
-  function clean(v){ return Array.isArray(v)?v.filter(function(x){ return x&&typeof x.label==='string'; }).slice(0,60):[]; }
-  function read(){ return clean(mssStore.get(S,KEY)); }
-  function save(l){
-    kept=mssStore.set(S,KEY,l);
-    /* storage blocked: the page address carries the picks, so reload, Back and links keep them */
-    if(!kept) try{ history.replaceState(history.state,'',location.pathname+location.search+hash(l)); }catch(e){}
-  }
+  function read(){ return mssPicks.get(); }
+  function save(l){ mssPicks.set(l); }
   function write(l){ save(l); paint(); }
-  function hash(l){ return l.length?'#picks='+encodeURIComponent(JSON.stringify(l)):''; }
-  if(!mssStore.set(S,'mss_probe',null)){
-    kept=false;
-    if(location.hash.indexOf('#picks=')===0) try{ mssStore.set(S,KEY,clean(JSON.parse(decodeURIComponent(location.hash.slice(7))))); }catch(e){}
-    document.addEventListener('click',function(e){
-      var a=e.target.closest('a[href]'), l=read();
-      if(a&&l.length&&a.origin===location.origin&&a.pathname!==location.pathname&&(!a.hash||a.hash.indexOf('#picks=')===0)) a.hash=hash(l);
-    },true);
-  }
   function keyOf(it){ return [it.cat,it.label,it.sub||'',it.size,it.material].join('|'); }
   function fromBtn(b){ var d=b.dataset; return {cat:d.cat,catName:d.catname,label:d.label,size:d.size,format:d.format,material:d.material,adhesive:d.adhesive,sub:d.sub||'',subAxis:d.subaxis||'',min:+d.min||0}; }
   function toggle(it){
@@ -44,7 +28,7 @@
   function paint(){
     var l=read(), n=l.length;
     if(!tray && n && document.querySelector('[data-list]')){
-      tray=document.createElement('div'); tray.className='qtray'; tray.setAttribute('role','region'); tray.setAttribute('aria-label','Your quote');
+      tray=document.createElement('div'); tray.className='qtray bar'; tray.setAttribute('role','region'); tray.setAttribute('aria-label','Your quote');
       tray.innerHTML='<div><span role="status"></span><button type="button" class="linkbtn">Clear</button><a class="btn btn-primary" href="quote.html">Review Quote</a></div>';
       document.body.appendChild(tray);
       tray.querySelector('button').addEventListener('click',clear);
@@ -94,7 +78,7 @@
     t.setAttribute('aria-expanded',open?'false':'true'); p.hidden=open;
   });
   addEventListener('pageshow',function(e){ if(e.persisted) paint(); });
-  addEventListener('storage',function(e){ if(e.key===KEY||e.key===null) paint(); });
+  addEventListener('storage',function(e){ if(e.key===mssPicks.key||e.key===null) paint(); });
   window.MSSQuote={all:read,clear:clear,toText:toText};
   paint();
 })();

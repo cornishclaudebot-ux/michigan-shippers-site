@@ -7,13 +7,13 @@ window.MSS_CATALOG = [
     { id:'printers', name:'Printers & Printheads',
       blurb:'Industrial and desktop thermal printers, spare units, and replacement printheads.',
       items:[
-        {id:'zebra-zd621', img:'images/products/zebra-zd621.webp',   name:'Zebra ZD621 Desktop Printer',        sub:'203 dpi · USB / Ethernet / Bluetooth', tag:'Desktop',    price:649,  unit:'each'},
-        {id:'zebra-zt411', img:'images/products/zebra-zt411.webp',   name:'Zebra ZT411 Industrial Printer',     sub:'4" wide · high-volume production',     tag:'Industrial', price:1899, unit:'each'},
-        {id:'datamax-iclass', img:'images/products/datamax-iclass.webp',name:"Datamax-O'Neil I-Class Mark II",     sub:'Rugged all-metal industrial unit',     tag:'Industrial', price:1499, unit:'each'},
+        {id:'zebra-zd621', img:'images/products/zebra-zd621.webp', more:['images/products/zebra-zd621-2.webp'],   name:'Zebra ZD621 Desktop Printer',        sub:'203 dpi · USB / Ethernet / Bluetooth', tag:'Desktop',    price:649,  unit:'each'},
+        {id:'zebra-zt411', img:'images/products/zebra-zt411.webp', more:['images/products/zebra-zt411-front.webp','images/products/zebra-zt411-right.webp','images/products/zebra-zt411-open.webp'],   name:'Zebra ZT411 Industrial Printer',     sub:'4" wide · high-volume production',     tag:'Industrial', price:1899, unit:'each'},
+        {id:'datamax-iclass', img:'images/products/datamax-iclass.webp', more:['images/products/datamax-iclass-2.webp'],name:"Datamax-O'Neil I-Class Mark II",     sub:'Rugged all-metal industrial unit',     tag:'Industrial', price:1499, unit:'each'},
         {id:'honeywell-pm45', img:'images/products/honeywell-pm45.webp',name:'Honeywell PM45 Industrial Printer',  sub:'Color touch display · fast throughput',tag:'Industrial', price:1750, unit:'each'},
-        {id:'sato-cl4sxr', img:'images/products/sato-cl4sxr.webp', name:'SATO CL4-SXR Industrial Printer',    sub:'RFID-ready · 4" print width',          tag:'Industrial', price:1650, unit:'each'},
+        {id:'sato-cl4sxr', img:'images/products/sato-cl4sxr.webp', more:['images/products/sato-cl4sxr-open.webp','images/products/sato-cl4sxr-head.webp'], name:'SATO CL4-SXR Industrial Printer',    sub:'RFID-ready · 4" print width',          tag:'Industrial', price:1650, unit:'each'},
         {id:'zebra-gk420d', img:'images/products/zebra-gk420d.webp',  name:'Zebra GK420d (Refurbished)',         sub:'Direct thermal · budget-friendly spare',tag:'Spare',     price:299,  unit:'each'},
-        {id:'printhead-203', img:'images/products/printhead-203.webp', name:'Replacement Printhead, 203 dpi',     sub:'Zebra-compatible · easy swap',          tag:'Parts',     price:189,  unit:'each'}
+        {id:'printhead-203', img:'images/products/printhead-203.webp', name:'Replacement Printhead, 203 dpi',     sub:'Tell us your printer model',          tag:'Parts',     price:189,  unit:'each'}
       ]},
     { id:'ribbons', name:'Thermal-Transfer Ribbons',
       blurb:'Wax, wax-resin, resin, and specialty colors, matched to your stock and print head.',
@@ -22,7 +22,7 @@ window.MSS_CATALOG = [
         {id:'tt-waxresin-433', img:'images/products/tt-waxresin-433.webp',name:'Wax-Resin Ribbon, 4.33" × 1476\'',  sub:'Durable, smudge-resistant',         tag:'Wax-Resin', price:18.00, unit:'per roll'},
         {id:'tt-resin-433', img:'images/products/tt-resin-433.webp',   name:'Resin Ribbon, 4.33" × 1476\'',      sub:'Chemical & heat resistant',         tag:'Resin',     price:24.00, unit:'per roll'},
         {id:'tt-wax-236', img:'images/products/tt-wax-236.webp',     name:'Wax Ribbon, 2.36" × 1476\'',        sub:'Narrow-web, black',                 tag:'Wax',       price:9.75,  unit:'per roll'},
-        {id:'tt-color', img:'images/products/tt-color.webp',       name:'Resin Ribbon, Specialty Color',     sub:'Red · Blue · Green · White',        tag:'Color',     price:28.00, unit:'per roll'},
+        {id:'tt-color', img:'images/products/tt-color.webp', more:['images/products/tt-color-blue.webp','images/products/tt-color-green.webp','images/products/tt-color-white.webp'],       name:'Resin Ribbon, Specialty Color',     sub:'Red · Blue · Green · White',        tag:'Color',     price:28.00, unit:'per roll'},
         {id:'tt-nearedge', img:'images/products/tt-nearedge.webp',    name:'Near-Edge Resin Ribbon',            sub:'For high-speed near-edge heads',     tag:'Resin',     price:32.00, unit:'per roll'}
       ]},
     { id:'markers', name:'Paint Markers & Coding',
@@ -39,7 +39,7 @@ window.MSS_CATALOG = [
       items:[
         {id:'app-hand', img:'images/products/app-hand.webp',    name:'Hand-Held Label Applicator',        sub:'Trigger-fed, ergonomic grip',     tag:'Applicator', price:129, unit:'each'},
         {id:'app-table', img:'images/products/app-table.webp',   name:'Tabletop Roller Applicator',        sub:'Semi-automatic, repeatable',      tag:'Applicator', price:349, unit:'each'},
-        {id:'app-roller', img:'images/products/app-roller.webp',  name:'Replacement Rubber Roller',         sub:'Fits most applicators',           tag:'Parts',      price:39,  unit:'each'},
+        {id:'app-roller', img:'images/products/app-roller.webp',  name:'Replacement Rubber Roller',         sub:'Tell us your applicator model',           tag:'Parts',      price:39,  unit:'each'},
         {id:'app-bottle', img:'images/products/app-bottle.webp',  name:'Round-Product / Bottle Applicator', sub:'Wrap labels onto cylinders',      tag:'Applicator', price:899, unit:'each'},
         {id:'app-squeegee', img:'images/products/app-squeegee.webp',name:'Felt-Edge Squeegee',                sub:'Bubble-free hand application',    tag:'Tool',       price:7.50,unit:'each'}
       ]},
@@ -48,7 +48,7 @@ window.MSS_CATALOG = [
       items:[
         {id:'uv-gloss',name:'UV Gloss Varnish, 1 gal',  sub:'High-shine protective finish',  tag:'Varnish',  price:89,  unit:'per gallon'},
         {id:'uv-matte',name:'UV Matte Varnish, 1 gal',  sub:'Soft-touch, glare-free',        tag:'Varnish',  price:94,  unit:'per gallon'},
-        {id:'lam-film', img:'images/products/lam-film.webp',name:'Overlaminate Film, Roll',  sub:'Scuff & moisture protection',   tag:'Laminate', price:65,  unit:'per roll'},
+        {id:'lam-film', name:'Overlaminate Film, Roll',  sub:'Scuff & moisture protection',   tag:'Laminate', price:65,  unit:'per roll'},
         {id:'spot-uv', name:'Spot-UV Coating Kit',      sub:'Selective high-gloss accents',  tag:'Coating',  price:120, unit:'per kit'}
       ]},
     { id:'barcodes', name:'Barcodes & Scanning',
@@ -57,7 +57,7 @@ window.MSS_CATALOG = [
         {id:'bc-gs1', img:'images/products/bc-gs1.webp',     name:'GS1 Barcode Setup (UPC / EAN)',   sub:'Retail-ready, registered',     tag:'Service', price:60,  unit:'one-time'},
         {id:'bc-verify',  name:'Barcode Verification, per design',sub:'ISO grade report',            tag:'Service', price:45,  unit:'per design'},
         {id:'bc-usb', img:'images/products/bc-usb.webp',     name:'Handheld Barcode Scanner, USB',   sub:'1D / 2D, plug-and-play',       tag:'Scanner', price:129, unit:'each'},
-        {id:'bc-wireless', img:'images/products/bc-wireless.webp',name:'Wireless 2D Barcode Scanner',     sub:'Bluetooth, long-range',        tag:'Scanner', price:279, unit:'each'}
+        {id:'bc-wireless', img:'images/products/bc-wireless.webp', more:['images/products/bc-wireless-front.webp'],name:'Wireless 2D Barcode Scanner',     sub:'Bluetooth, long-range',        tag:'Scanner', price:279, unit:'each'}
       ]},
     { id:'software', name:'Label Software',
       blurb:'Design and print software, plus setup and training.',
@@ -71,7 +71,7 @@ window.MSS_CATALOG = [
       blurb:'Custom labels, tooling, rush production, and managed inventory.',
       items:[
         {id:'cu-quote',  name:'Custom Label Quote',               sub:'Any size, stock, or finish',     tag:'Service', price:0},
-        {id:'cu-lids', img:'images/customers/lake-lodge.webp',   name:'Keurig-Compatible Foil Lids',      sub:'Custom-printed pod lidding',     tag:'Service', price:0},
+        {id:'cu-lids', img:'images/cut/lake-lodge.webp',   name:'Keurig-Compatible Foil Lids',      sub:'Custom-printed pod lidding',     tag:'Service', price:0},
         {id:'cu-managed',name:'Managed Inventory Consultation',   sub:'Just-in-time printing program',  tag:'Service', price:0},
         {id:'cu-die',    name:'Custom Die / Tooling',             sub:'New label shapes & sizes',       tag:'Service', price:250, from:true},
         {id:'cu-rush',   name:'Rush Production',                  sub:'Priority queue, per order',      tag:'Service', price:75,  unit:'per order'}

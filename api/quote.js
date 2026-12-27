@@ -97,7 +97,7 @@ module.exports = async (req, res) => {
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: FROM, to: [TO], reply_to: email,
-        subject: `Quote request from ${name}`,
+        subject: ("NEW QUOTE REQUEST: " + [name, body.company, body.label_type].filter(Boolean).join(", ")).replace(/[\r\n]+/g, " ").slice(0, 150),
         html, text,
         attachments: atts.length ? atts : undefined,
       }),

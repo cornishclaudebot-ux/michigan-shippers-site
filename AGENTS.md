@@ -12,6 +12,11 @@
 * The only contact email is customerservice@michiganshippers.com. Never bring back the old sales address.
 * `/api/chat` expects messages shaped `{role, text}`. The shape `{role, content}` returns an "empty" error that looks like a model failure and is not one.
 * Several local copies of this repo exist. Confirm yours is current before editing; an old copy once brought back wrong contact details.
+* Labels and products sit on glass (`.glass` in `site.css`), never on a white card. Blur belongs only on the floating bars.
+* Products must look real. Label pages use path traced renders of artwork we really printed (`tools/README-3d.md`), the caption says rendered, and the flat printed label sits beside them. The shop uses the makers' own photos only (`images/products/SOURCES.md`).
+* Nothing moves by itself. A product turns only when a visitor drags it or taps an arrow (`stage.js`), and arrows appear only when all 25 angles exist.
+* `finder.js` searches every label from `label-index.js`, which the build writes. Phones navigate with the five tabs in `tools/partials.js`.
+* The Shopify specialty ribbon has one variant, so an order cannot carry a color. Colors go through a quote link.
 
 ## House rules, every project
 
