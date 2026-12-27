@@ -4,7 +4,6 @@
 const on = (id, who, what) => ({ id, pic: `images/3d/${id}.webp`, turn: `images/3d/${id}/`, cap: `${who} on ${what}` });
 const print = (n, cap) => ({ id: 'print-' + n, pic: `images/cut/${n}.webp`, cap });
 const R = 'a rendered ', lid = (n, who) => on('pod-' + n, `Real ${who} lid artwork`, R + 'pod');
-exports.HERO = { pic: 'images/3d/hero.webp', cap: 'Real customer label artwork on rendered rolls, a jar and coffee pods' };
 exports.SHELF = { pic: 'images/3d/shelf.webp', cap: 'Real customer label artwork on rendered rolls' };
 exports.MODELS = {
   'product-labels': [on('roll-fortinos', "Real Fortino's artwork", R + 'roll'), on('jar-fortinos', "Real Fortino's artwork", R + 'jar'), on('roll-fortinos-red', "Real Fortino's deli artwork", R + 'roll'), print('fortinos-gold', "The Fortino's label we printed")],

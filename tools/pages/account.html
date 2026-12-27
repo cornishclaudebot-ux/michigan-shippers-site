@@ -1,25 +1,8 @@
-  <section class="auth-wrap" id="loginView">
+  <section class="auth-wrap">
     <div class="auth-card glass">
       <h1>Your orders</h1>
-      <p class="sub">Sign in to see supply orders and tracking.</p>
-      <div class="auth-tabs"><button class="auth-tab active" type="button" data-mode="signin" aria-pressed="true">Sign in</button><button class="auth-tab" type="button" data-mode="signup" aria-pressed="false">Create account</button></div>
-      <form id="authForm" method="post" action="/account.html" novalidate>
-        <div class="signup-only" hidden><label for="fullname">Full name</label><input id="fullname" name="fullname" type="text" autocomplete="name" /></div>
-        <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" />
-        <div class="signup-only" hidden><label for="company">Company (optional)</label><input id="company" name="company" type="text" autocomplete="organization" /></div>
-        <div class="signup-only" hidden><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" /></div>
-        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" />
-        <p class="auth-error" id="authError" role="alert" hidden></p>
-        <button class="btn btn-primary" id="authSubmit" type="submit">Sign In</button>
-        <p id="forgotPw"><button type="button" class="linkbtn" id="forgotLink">Forgot your password?</button></p>
-      </form>
+      <p class="sub">See your supply orders and tracking. Enter your email and we send you a code. No password to remember.</p>
+      <a class="btn btn-primary" href="https://qdgm9s-ga.myshopify.com/account">Sign In or Create Account</a>
       <p class="sub">Asking about a custom label order? Call <a href="tel:+16169356680">(616) 935-6680</a>.</p>
     </div>
   </section>
-  <section class="dash wrap" id="dashboardView" hidden>
-    <div class="dash-head"><h1>Your orders</h1><button class="btn btn-ghost" id="signOut" type="button">Sign Out</button></div>
-    <p class="lead" id="dashSub"></p>
-    <div id="orderList"></div>
-  </section>
-  <!-- Registers the customer list with Netlify Forms. Never the password. -->
-  <form name="customer-signups" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true"><input name="fullname"><input type="email" name="email"><input name="company"><input type="tel" name="phone"><input name="bot-field"></form>

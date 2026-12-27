@@ -6,8 +6,8 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const page = (url, text) => [url, async () => { const r = await get(url); must(r.s === 200, 'status ' + r.s); must(r.b.includes(text), 'expected text missing'); }];
 
 const CHECKS = [
-  page('/', 'id="quoteForm"'), page('/quote.html', 'id="quoteForm"'), page('/labels.html', 'labels-foil-lids'),
-  page('/labels-foil-lids.html', 'data-list'), page('/store.html', 'data-add'), page('/account.html', 'id="authForm"'),
+  page('/', 'images/press/wide.webp'), page('/quote.html', 'id="quoteForm"'), page('/labels.html', 'labels-foil-lids'),
+  page('/labels-foil-lids.html', 'data-list'), page('/store.html', 'data-add'), page('/account.html', 'myshopify.com/account'),
   page('/thanks.html', 'id="sentPage"'), page('/quote-form.js', 'submission has been received'), page('/sitemap.xml', '<urlset'),
   ['quote form, main path', async () => {
     const f = new FormData(); f.append('form-name', 'quote'); f.append('bot-field', 'site check');

@@ -15,12 +15,23 @@
     write(l);
   }
   function clear(){ write([]); }
+  /* the option they picked replaces the starting spec, so a request never says two sizes or two cores */
+  function spec(it){
+    var a=(it.subAxis||'').toLowerCase(), s=it.sub||'', o={size:it.size,material:it.material,adhesive:it.adhesive,format:it.format}, inch;
+    if(!s) return o;
+    if(/^(size|diameter|sheet layout)$/.test(a)) o.size=s;
+    else if(a==='format'||a==='adhesive'||a==='material') o[a]=s;
+    else if(a==='finish'){ if(/(paper|film|foil)$/i.test(s)&&!/^bright/i.test(s)) o.material=s; else o.material=o.material.replace(/^(semi-gloss|high gloss|gloss|matte) p/i,'P')+', '+s; }
+    else if(a==='stub depth') o.size=o.size+' with a '+s;
+    else if(a==='pod format'&&(inch=s.match(/[\d.]+"/))) o.size=inch[0]+' circle'; else if(a==='pod format'&&/stacked/i.test(s)) o.format='Stacked flat';
+    return o;
+  }
   function toText(l){
     l=l||read(); if(!l.length) return '';
     return ['Picked on the website:'].concat(l.map(function(it,i){
-      var size=(it.subAxis||'').toLowerCase()==='size'&&it.sub?it.sub:it.size;
+      var p=spec(it);
       return (i+1)+'. '+it.label+(it.sub?', '+it.subAxis+': '+it.sub:'')+(it.amount?'\n   How many: '+it.amount:'')+
-        '\n   '+it.catName+'. Size '+size+'. '+it.material+'. '+it.adhesive+'. '+it.format+'.'+(it.min?' Minimum '+it.min.toLocaleString('en-US')+'.':'');
+        '\n   '+it.catName+'. Size '+p.size+'. '+p.material+'. '+p.adhesive+'. '+p.format+'.'+(it.min?' Minimum '+it.min.toLocaleString('en-US')+'.':'');
     })).join('\n');
   }
 
@@ -29,7 +40,7 @@
     var l=read(), n=l.length;
     if(!tray && n && document.querySelector('[data-list]')){
       tray=document.createElement('div'); tray.className='qtray bar'; tray.setAttribute('role','region'); tray.setAttribute('aria-label','Your quote');
-      tray.innerHTML='<div><span role="status"></span><button type="button" class="linkbtn">Clear</button><a class="btn btn-primary" href="quote.html">Review Quote</a></div>';
+      tray.innerHTML='<div><span role="status"></span><button type="button" class="linkbtn">Clear</button><a class="btn btn-primary" href="quote.html">Finish My Quote</a></div>';
       document.body.appendChild(tray);
       tray.querySelector('button').addEventListener('click',clear);
     }
@@ -38,7 +49,7 @@
     document.querySelectorAll('[data-list]').forEach(function(b){
       var k=keyOf(fromBtn(b)), on=l.some(function(x){ return keyOf(x)===k; });
       b.classList.toggle('added',on); b.setAttribute('aria-pressed',on?'true':'false');
-      if(b.classList.contains('qadd')) b.textContent=on?'On Your Quote':'Add to Quote';
+      if(b.classList.contains('qadd')) b.textContent=on?'Added':'Add to Quote';
     });
     document.querySelectorAll('[data-expand]').forEach(function(t){
       var p=document.getElementById(t.getAttribute('aria-controls')), c=p?p.querySelectorAll('.added').length:0, s=t.querySelector('[data-picked]');
@@ -62,7 +73,7 @@
       var r=document.createElement('div'); r.className='qline';
       r.innerHTML='<span><b></b><small></small></span><input type="text" inputmode="numeric" maxlength="20" placeholder="How many"><button type="button" class="linkbtn">Remove</button>';
       r.querySelector('b').textContent=it.label+(it.sub?': '+it.sub:'');
-      r.querySelector('small').textContent=((it.subAxis||'').toLowerCase()==='size'&&it.sub?'':it.size+', ')+it.material+(it.min?', '+it.min.toLocaleString('en-US')+' minimum':'');
+      var p=spec(it); r.querySelector('small').textContent=(p.size===it.sub?'':p.size+', ')+p.material+(it.min?', '+it.min.toLocaleString('en-US')+' minimum':'');
       var inp=r.querySelector('input'); inp.value=it.amount||''; inp.setAttribute('aria-label','How many '+it.label+(it.sub?' '+it.sub:''));
       inp.addEventListener('input',function(){ var x=read(); if(x[i]){ x[i].amount=inp.value.trim(); save(x); } });
       var rm=r.querySelector('button'); rm.setAttribute('aria-label','Remove '+it.label+(it.sub?' '+it.sub:''));
@@ -79,6 +90,9 @@
   });
   addEventListener('pageshow',function(e){ if(e.persisted) paint(); });
   addEventListener('storage',function(e){ if(e.key===mssPicks.key||e.key===null) paint(); });
+  /* a search result can point at a size inside the closed list */
+  function reveal(){ var t=location.hash.length>1&&document.getElementById(location.hash.slice(1)), d=t&&t.closest('details'); if(d&&!d.open){ d.open=true; t.scrollIntoView({block:'center',behavior:'instant'}); } }
+  addEventListener('hashchange',reveal); reveal();
   window.MSSQuote={all:read,clear:clear,toText:toText};
   paint();
 })();

@@ -42,7 +42,7 @@ def art(path, foil=False, rough=.46):
     s.p(Base_Color=img.outputs[0], Alpha=img.outputs[1])
     f = s.noise(60, 4); s.p(Roughness=s.rng(f, rough - .05, rough + .07)); s.bump(f, .0012, .5)
     if foil:
-        s.p(Roughness=.34, Metallic=.42, Coat_Weight=.3, Coat_Roughness=.16); s.bump(s.noise(5.5, 5, .62), .03, .55, s.bump(f, .001, .5))
+        s.p(Roughness=.45, Metallic=.22, Coat_Weight=.1, Coat_Roughness=.3); s.bump(s.noise(5.5, 5, .62), .03, .55, s.bump(f, .001, .5))
     return s.m
 def paper(c=(.86, .84, .78), rough=.6):
     s = M('paper', Base_Color=c, Roughness=rough); s.bump(s.noise(45, 5), .002, .6); return s.m
@@ -150,7 +150,7 @@ def small_roll(par, a, w, h, R, C, loc, rz, stand=False, mats=None):
 def pod(par, a, loc=(0, 0, 0), rot=(0, 0, 0)):
     k = 1 / 25.4; e = empty(loc, rot, par); g = empty((0, 0, 22.05 * k), par=e)
     P = [(0,-20.6),(12.6,-20.6),(13.5,-21.25),(14,-21.4),(14.8,-21.95),(15.3,-22.05),(16.95,-22.05),(17.35,-21.95),(17.8,-21.65),(18.2,-21.15),(18.48,-20.3),(18.57,-19.5),(19.7,-6),(21.24,10.8),(21.4,11.2),(21.9,11.7),(22.14,12.1),(22.24,12.7),(22.8,20),(23,20.6),(23.4,20.93),(25,21.12),(25.32,21.25),(25.47,21.45),(25.5,21.75),(25.42,21.95),(25.2,22.05),(22.7,22.05)]
-    w = M('pp', Base_Color=(.83, .835, .83), Roughness=.34, Subsurface_Weight=.35, Subsurface_Scale=.12, Subsurface_Radius=(1, .95, .9), Coat_Weight=.1); w.bump(w.noise(30, 3), .0015, .5)
+    w = M('pp', Base_Color=(.83, .835, .83), Roughness=.34, Subsurface_Weight=.35, Subsurface_Scale=.12, Subsurface_Radius=(1, .95, .9), Coat_Weight=.06); w.p(Roughness=w.rng(w.noise(7, 5), .3, .5)); w.bump(w.noise(90, 5), .004, .6, w.bump(w.noise(3, 3), .02, .35))
     lathe([(r * k, z * k) for r, z in P], w.m, g, 256)
     def lid(u, v):
         t = u * 2 * pi; r = v * 25.35; q = r / 25.35
@@ -241,6 +241,7 @@ def podset(n):
     def f(p):
         a = art(CUT % n, True); pod(p, a, (.9, .75, 0), (0, 0, .5)); rest(pod(p, a, (-.45, -1.15, 0), (LIE, 0, -.16)))
     return f
+SPAN = {'jar-toms': 35, 'jar-fortinos': 35}   # degrees each way. a jar label is lost past this
 SCENES = {
   'hero': (hero, dict(tilt=17, yaw=0, fit=.99)), 'shelf': (shelf, dict(tilt=22, yaw=0)),
   **{'pod-' + n: (podset(n), dict(tilt=26, yaw=0, fit=.95)) for n in ('crazy-cups-raspberry', 'crazy-cups-coconut', 'crazy-cups-cherry', 'brooklyn-bean', 'lake-lodge', 'mucho-gusto')},
@@ -295,7 +296,7 @@ def shoot(id):
     cy_.device = 'GPU'; cy_.samples = SPP; cy_.use_adaptive_sampling = True; cy_.adaptive_threshold = .012; cy_.use_denoising = True; cy_.denoiser = 'OPENIMAGEDENOISE'; cy_.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy_.max_bounces = 14; cy_.transmission_bounces = 12; cy_.transparent_max_bounces = 16; cy_.sample_clamp_indirect = 10; r.use_persistent_data = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = float(os.environ.get('EXP', 0)); r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
     for i in range(FRAMES):
-        top.rotation_euler.z = yaw0 + (math.radians(-60 + 120 * i / (FRAMES - 1)) if FRAMES > 1 else 0); r.filepath = os.path.join(OUT, id, '%02d.png' % i) if FRAMES > 1 else os.path.join(OUT, id + '.png')
+        top.rotation_euler.z = yaw0 + (math.radians(SPAN.get(id, 60) * (2 * i / (FRAMES - 1) - 1)) if FRAMES > 1 else 0); r.filepath = os.path.join(OUT, id, '%02d.png' % i) if FRAMES > 1 else os.path.join(OUT, id + '.png')
         if not os.path.exists(r.filepath): bpy.ops.render.render(write_still=True)
 os.makedirs(OUT, exist_ok=True)
 import time

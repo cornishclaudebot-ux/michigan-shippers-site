@@ -21,7 +21,7 @@ def save(i, dst, w):
     os.makedirs(os.path.dirname(dst), exist_ok=True); i.save(dst, quality=82, alpha_quality=85, method=5)
 load = lambda f: Image.open(f).convert('RGBA')
 for f in glob.glob(sys.argv[1] + '/*.png'):
-    n = os.path.basename(f)[:-4]; save(load(f), f'{out}/{n}.webp', 1100 if n == 'hero' else 700)
+    n = os.path.basename(f)[:-4]; save(load(f), f'{out}/{n}.webp', 700)
 for d in glob.glob(sys.argv[2] + '/*') if len(sys.argv) > 2 else []:
     fs = sorted(glob.glob(d + '/*.png'))
     if len(fs) != 25: print('skipped, not 25 angles:', d); continue

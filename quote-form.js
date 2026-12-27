@@ -22,42 +22,83 @@
 
   /* "What do you need?" remembers who set it. user = chosen by hand, kept. link = the page they
      came from. picks = worked out from the quote list, so it follows the list as it changes. */
-  var type=$('type'), typeBy='';
+  var type=$('type'), typeBy='', chosenWith='';   /* chosenWith = what was on the list when they chose */
+  function cats(){ return (window.MSSQuote?MSSQuote.all():[]).map(function(p){ return p.cat; }).filter(function(c,i,a){ return a.indexOf(c)===i; }); }
   function setType(id,by){
     var o=[].find.call(type.options,function(x){ return (x.dataset.id||'')===id; });
     if(o){ o.selected=true; typeBy=by; }
   }
   function followPicks(){
-    if(typeBy==='user') return;
-    var cats=(window.MSSQuote?MSSQuote.all():[]).map(function(p){ return p.cat; }).filter(function(c,i,a){ return a.indexOf(c)===i; });
-    if(cats.length) setType(cats.length>1?'several':cats[0],'picks');
+    var c=cats();
+    /* a choice by hand stands until they pick something new after it */
+    if(typeBy==='user'&&(!c.length||c.join()===chosenWith)) return;
+    if(c.length) setType(c.length>1?'several':c[0],'picks');
     else if(typeBy==='picks') setType('','');
   }
 
   /* ---- fill in: this visit's draft, then saved details, then what the link asked for ---- */
   function restore(){
     var d=get('sessionStorage',DRAFT), me=get('localStorage',ME), q=new URLSearchParams(location.search);
-    if(d){ DRAFTED.forEach(function(k){ if(d[k]) $(k).value=d[k]; }); typeBy=d.typeBy||''; }
+    if(d){ DRAFTED.forEach(function(k){ if(d[k]) $(k).value=d[k]; }); typeBy=d.typeBy||''; chosenWith=d.chosenWith||''; }
     if(me) WHO.forEach(function(k){ if(me[k]&&!$(k).value)$(k).value=me[k]; });
     $('remember').checked=!!me; $('rememberNote').hidden=!me;
     if(!(d&&d.url===location.search)){          /* a new link, not a reload */
       var want=q.get('type')||'', item=(q.get('item')||'').replace(/\s+/g,' ').trim().slice(0,90), line='Item: '+item;
-      if(want && (typeBy!=='user' || (!item && /^(managed|design)$/.test(want)))) setType(want,'link');
+      if(want && (typeBy!=='user' || item || /^(managed|design)$/.test(want))) setType(want,'link');
       var now=$('msg').value;
       if(item && now.split('\n').indexOf(line)<0) $('msg').value=(now.trim()?now.replace(/\s+$/,'')+'\n':'')+line+'\n';
     }
     if(!/^(managed|design|supplies)$/.test(type.selectedOptions[0].dataset.id||'')) followPicks();
-    if($('phone').value||$('company').value||$('deadline').selectedIndex>0) $('moreFields').open=true;
+    if($('company').value||$('deadline').selectedIndex>0) $('moreFields').open=true;
     saveDraft();
   }
-  function saveDraft(){ var d={url:location.search,typeBy:typeBy}; DRAFTED.forEach(function(k){ d[k]=$(k).value; }); put('sessionStorage',DRAFT,d); }
-  type.addEventListener('change',function(){ typeBy=type.selectedIndex>0?'user':''; });
+  function saveDraft(){ var d={url:location.search,typeBy:typeBy,chosenWith:chosenWith}; DRAFTED.forEach(function(k){ d[k]=$(k).value; }); put('sessionStorage',DRAFT,d); mirror(); }
+  type.addEventListener('change',function(){ typeBy=type.selectedIndex>0?'user':''; chosenWith=cats().join(); });
   form.addEventListener('input',saveDraft); form.addEventListener('change',saveDraft);
   document.addEventListener('mss-picks',function(){ followPicks(); saveDraft(); });
   $('forgetMe').addEventListener('click',function(){
     put('localStorage',ME,null); WHO.forEach(function(k){ $(k).value=''; }); $('remember').checked=false; saveDraft(); $('rememberNote').hidden=true; $('name').focus();
   });
+
+  /* ---- three short steps over the one form. The selects stay the truth; the pictures and
+     buttons only set them. Without JavaScript the whole form shows at once. ---- */
+  var step=0, at={}; form.querySelectorAll('.qs').forEach(function(x){ at[x.dataset.step]=x; });
+  function mirror(){
+    var ty=type.selectedOptions[0], many=$('quantity').value;
+    form.querySelectorAll('[data-set]').forEach(function(b){
+      var on=b.dataset.set==='type'?(ty.dataset.id||'')===b.dataset.v&&(type.selectedIndex>0||step>1):many===b.dataset.v;
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    /* each pick has its own amount, so do not ask twice */
+    var n=window.MSSQuote?MSSQuote.all().length:0; $('qtyLab').hidden=$('qtyLab').nextElementSibling.hidden=n>0;
+    $('qsFor').textContent=type.selectedIndex>0?ty.textContent:''; $('qsFor').hidden=!type.selectedIndex;
+  }
+  function show(n,quiet){
+    step=n; for(var k in at) at[k].hidden=+k!==n;
+    $('qsHead').hidden=false; $('qsBack').hidden=n===1; $('qsCount').textContent='Step '+n+' of 3'; form.style.setProperty('--at',n/3); mirror();
+    if(quiet) return;
+    at[n].querySelector('h2').focus({preventScroll:true});
+    var top=form.getBoundingClientRect().top-$('nav').getBoundingClientRect().bottom-14; if(top<0||top>240) scrollBy({top:top,behavior:'instant'});
+  }
+  /* each step is a stop for the phone's own Back button */
+  function go(n){ history.pushState(Object.assign({},history.state,{step:n}),''); show(n); if(window.mssTrack) mssTrack('quote-step',{step:n}); }
+  function next(){ var f=picked(), p=fileProblem(f,size(f)); if(p) return say(p,true); go(step+1); }
+  addEventListener('popstate',function(e){ 
+    if(e.state&&e.state.step) return show(e.state.step);
+    history.replaceState(Object.assign({},e.state,{step:step}),'');   /* a jump link on this page, so stay on this step */
+  });
+  form.addEventListener('click',function(e){
+    var b=e.target.closest('[data-set]'); if(!b) return;
+    var el=$(b.dataset.set), o=[].find.call(el.options,function(x){ return b.dataset.set==='type'?(x.dataset.id||'')===b.dataset.v:x.value===b.dataset.v; });
+    o.selected=true; el.dispatchEvent(new Event('change',{bubbles:true}));
+    if(b.dataset.set==='type') go(2);
+  });
+  $('qsNext').addEventListener('click',next);
+  $('qsBack').addEventListener('click',function(){ history.state&&history.state.step>first?history.back():go(step-1); });
+  form.addEventListener('keydown',function(e){ if(e.key==='Enter'&&step<3&&e.target.tagName==='INPUT'&&e.target.type!=='file'){ e.preventDefault(); next(); } });
   restore();
+  var first=type.selectedIndex>0||$('msg').value||(window.MSSQuote&&MSSQuote.all().length)?2:1;
+  show(history.state&&history.state.step||first,true); history.replaceState(Object.assign({},history.state,{step:step}),'');
 
   function say(msg,bad){
     note.classList.toggle('bad',!!bad);
@@ -71,12 +112,14 @@
     if(files.length>MAX_FILES) return 'Please attach up to '+MAX_FILES+' files.';
     var empty=files.find(function(f){ return !f.size; });
     if(empty) return '"'+empty.name+'" is empty, so it would not reach us. Please choose it again.';
-    if(total>MAX_NETLIFY) return 'Those files add up to more than 7 MB, which is too large for this form. Send the request without them and email the files to us.';
+    if(total>MAX_NETLIFY) return 'Those files add up to more than 7 MB, which is too large for this form. Remove them, send the request, then email the files to us.';
     return '';
   }
   function picked(){ return input&&input.files?[].slice.call(input.files):[]; }
   function size(files){ return files.reduce(function(n,f){ return n+f.size; },0); }
-  input.addEventListener('change',function(){ var f=picked(),p=fileProblem(f,size(f)); say(p||noteText,!!p); });
+  function files(){ var f=picked(),p=fileProblem(f,size(f)); $('artClear').hidden=!f.length; say(p||noteText,!!p); }
+  input.addEventListener('change',files);
+  $('artClear').addEventListener('click',function(){ input.value=''; files(); input.focus(); });
 
   function readFile(f){
     return new Promise(function(res,rej){
@@ -88,8 +131,9 @@
   function values(){
     var fd=new FormData(form), o={}, list=window.MSSQuote?MSSQuote.toText():'';
     FIELDS.forEach(function(k){ o[k]=String(fd.get(k)||'').trim(); });
+    if(list) o.quantity='Listed with each item';   /* never an old answer beside the picks */
     if(list) o.message=list+(o.message?'\n\nNotes:\n'+o.message:'');
-    try{ o.source=window.localStorage.getItem('mss_source')||''; }catch(e){}
+    try{ var seen=+localStorage.getItem('mss_visits')||1; o.source=(localStorage.getItem('mss_source')||'')+(seen>1?', visit '+seen:''); }catch(e){}
     return o;
   }
   function timed(url,opt,ms){
@@ -100,7 +144,7 @@
   function viaNetlify(v,files){
     var fd=new FormData();
     fd.append('form-name','quote');
-    fd.append('subject',('NEW QUOTE REQUEST: '+[v.name,v.company,v.label_type].filter(Boolean).join(', ')).replace(/[\r\n]+/g,' ').slice(0,150));
+    fd.append('subject',('NEW QUOTE REQUEST: '+[v.name,v.company,v.label_type].filter(Boolean).map(function(x){ return x.replace(/\s+/g,' ').trim().slice(0,45); }).join(', ')));
     FIELDS.forEach(function(k){ fd.append(k,v[k]); });
     files.forEach(function(f,i){ fd.append('attachment'+(i+1),f,f.name); });
     return timed('/',{method:'POST',body:fd},60000).then(function(r){
@@ -132,7 +176,7 @@
       put('sessionStorage','mss_sent',{picks:picks,files:files.length});   /* counts only */
       location.href='/thanks.html';
     }).catch(function(err){
-      busy=false; btn.disabled=false; btn.textContent=orig;
+      busy=false; btn.disabled=false; btn.textContent=orig; if(window.mssTrack) mssTrack('quote-failed');
       say(err&&err.message==='large'
         ? 'Your request did not send, and the files are too large for our backup route. Everything you typed is still here. Remove the files and send again, then email the files to us.'
         : 'Your request did not send. Everything you typed is still here, so please try again.',true);

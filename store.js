@@ -1,6 +1,5 @@
-/* Shop, cart and customer accounts.
-   The product cards are real HTML stamped by tools/build.js. This file adds search, the cart
-   and sign in. Shopify is the authority on price and stock: nothing can be added or checked
+/* Shop and cart. Sign in and past orders live on Shopify's own page.
+   The product cards are real HTML stamped by tools/build.js. This file adds the aisles, search and the cart. Shopify is the authority on price and stock: nothing can be added or checked
    out, and no price is shown, until its live catalog has answered (state 'live'). Until then,
    and if it never answers, every product is a quote item. Checkout itself happens on Shopify. */
 (function(){
@@ -61,18 +60,25 @@
         c.el.hidden=!words.every(function(w){ return c.words.some(function(t){ return t.indexOf(w)===0; })||(w.length>2&&c.joined.indexOf(w)>-1); });
         if(!c.el.hidden) total++;
       });
-      all('[data-cat]').forEach(function(sec){ sec.hidden=!sec.querySelector('[data-item]:not([hidden])'); });
+      all('[data-cat]').forEach(function(sec){ sec.hidden=words.length?!sec.querySelector('[data-item]:not([hidden])'):sec.id!==aisle; });
       $('findCount').textContent=words.length&&total?total+(total===1?' product':' products'):'';
       $('chips').hidden=!!words.length;
       $('findNone').hidden=true;
       if(!window.mssShowLabels) return void($('findNone').hidden=!!total);
       mssShowLabels(total?'':q,true).catch(function(){ return false; }).then(function(labels){ if(mine===turn) $('findNone').hidden=!!total||labels; });
     };
+    /* one aisle at a time, so the page stays short. A link such as #cat-ribbons opens that one. */
+    var aisle='', pick=function(){
+      var h=location.hash.slice(1), sec=/^cat-/.test(h)&&$(h); aisle=sec?h:aisle||all('[data-cat]')[0].id;
+      all('#chips a').forEach(function(a){ a.hash==='#'+aisle?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'); }); search();
+    };
+    all('#chips a').forEach(function(a){ a.addEventListener('click',function(e){ if(e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); history.replaceState(history.state,'',a.hash); pick(); }); });
+    addEventListener('hashchange',pick);
     /* the menu can point at a category the search is hiding */
     document.addEventListener('click',function(e){ var a=e.target.closest('a[href*="#cat-"]'); if(a&&find.value&&a.pathname===location.pathname){ find.value=''; search(); } });
     find.addEventListener('input',search);
     find.form.addEventListener('submit',function(e){ e.preventDefault(); find.blur(); });
-    if(find.value) search();
+    pick();
   }
 
   /* ---------------- look closer: every photo of one product, without leaving the shop ---------------- */
@@ -121,8 +127,9 @@
   var drawer=$('cartDrawer'), overlay=$('cartOverlay'), back=null;
   function getCart(){ var c=mssStore.get('localStorage','mss_cart')||{}, o={}; for(var k in c){ var n=Math.floor(+c[k]); if(n>0) o[k]=Math.min(n,999); } return o; }
   function setCart(c){ mssStore.set('localStorage','mss_cart',c); if(window.mssBadge) mssBadge(); }
+  var run=0;   /* any change to the cart cancels a checkout already on its way */
   function renderCart(){
-    if(!drawer) return;
+    if(!drawer) return; run++;
     var c=getCart(), ids=Object.keys(c), sum=0, blocked=0, co=$('checkoutBtn'), body=$('cartBody');
     $('cartFoot').hidden=!ids.length;
     if(!ids.length){ body.innerHTML='<p class="cart-empty">Your cart is empty.</p>'; return; }
@@ -184,93 +191,28 @@
       var o=e.target.closest('[data-cart-open]'); if(o){ e.preventDefault(); openCart(); }
     });
     $('checkoutBtn').addEventListener('click',function(){
-      var co=this, c=getCart(), lines=[], ids=Object.keys(c);
+      var co=this, c=getCart(), mine=++run, lines=[], ids=Object.keys(c);
       for(var i=0;i<ids.length;i++){ if(!sellable(byId[ids[i]])) return renderCart(); lines.push({variantId:String(map[ids[i]]),quantity:c[ids[i]]}); }
       if(!lines.length) return;
       co.disabled=true; co.textContent='Opening secure checkout\u2026'; track('checkout',{lines:lines.length});
       api({op:'checkout',lines:lines}).then(function(d){
+        if(mine!==run) return;
+        if(d&&d.configured&&d.error) return refuse(d.error);
         if(!d||!link(d.checkoutUrl)) throw new Error('no checkout'); location.href=d.checkoutUrl;
       }).catch(function(){
+        if(mine!==run) return;
         /* same live Shopify cart by direct link, only ever for lines verified above */
         location.href='https://'+window.MSS_SHOP.domain+'/cart/'+lines.map(function(l){ return l.variantId+':'+l.quantity; }).join(',');
       });
     });
+    /* Shopify said no, so show why and check stock again instead of sending them to the same no */
+    function refuse(why){
+      api({op:'catalog'}).then(function(d){ if(d&&d.variants){ applyCatalog(d.variants); paintCards(); } }).catch(function(){})
+        .then(function(){ renderCart(); $('cartNote').textContent=String(why).slice(0,200)+' Change the cart and try again, or call (616) 935-6680.'; });
+    }
     addEventListener('pageshow',function(e){ if(e.persisted) renderCart(); });
     addEventListener('storage',function(e){ if(e.key==='mss_cart'){ renderCart(); if(window.mssBadge) mssBadge(); } });
     if(location.hash==='#cart') openCart();
-  }
-
-  /* ---------------- accounts ---------------- */
-  var login=$('loginView'), dash=$('dashboardView');
-  if(login){
-    var form=$('authForm'), err=$('authError'), mode='signin';
-    var getAuth=function(){ return mssStore.get('localStorage','mss_auth'); };
-    var setAuth=function(a){ mssStore.set('localStorage','mss_auth',a); };
-    var tell=function(m,good){ err.textContent=m; err.hidden=!m; err.classList.toggle('good',!!good); };
-    var view=function(signedIn){ login.hidden=signedIn; dash.hidden=!signedIn; };
-    var DOWN='We could not reach the account service. Please try again in a minute, or call (616) 935-6680.';
-    var date=function(i){ var d=new Date(i); return isNaN(d)?'':d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); };
-
-    var setMode=function(m){
-      mode=m; tell('');
-      all('.auth-tab').forEach(function(t){ var on=t.dataset.mode===m; t.classList.toggle('active',on); t.setAttribute('aria-pressed',on?'true':'false'); });
-      all('.signup-only').forEach(function(x){ x.hidden=m!=='signup'; });
-      $('forgotPw').hidden=m==='signup'; $('password').autocomplete=m==='signup'?'new-password':'current-password';
-      $('authSubmit').textContent=m==='signup'?'Create Account':'Sign In';
-    };
-    all('.auth-tab').forEach(function(t){ t.addEventListener('click',function(){ setMode(t.dataset.mode); }); });
-
-    /* only what Shopify reports: no guessed steps, no sample orders */
-    var orders=function(cust){
-      $('dashSub').textContent=(cust.firstName?'Welcome back, '+cust.firstName+'. ':'')+'Your supply orders and tracking.';
-      var list=cust.orders||[];
-      $('orderList').innerHTML=!list.length?'<div class="dash-banner">No orders yet. <a href="store.html">Shop supplies</a> and your orders will show here.</div>':list.map(function(o){
-        var ships=o.fulfillments||[], fs=String(o.fulfillmentStatus||'').toUpperCase();
-        var chip=fs==='FULFILLED'?'Shipped':ships.length?'Partly shipped':'Processing', meta=[];
-        if(o.total) meta.push('Total <b>'+esc(o.total)+'</b>');
-        ships.forEach(function(f){
-          if(f.company) meta.push('Carrier <b>'+esc(f.company)+'</b>');
-          (f.tracking||[]).forEach(function(t){ if(t.number) meta.push('Tracking <b>'+(link(t.url)?'<a href="'+link(t.url)+'" target="_blank" rel="noopener">'+esc(t.number)+'</a>':esc(t.number))+'</b>'); });
-        });
-        return '<article class="order-card"><div class="order-top"><div><h2>Order '+esc(o.name)+'</h2><p>Placed '+esc(date(o.processedAt))+'</p></div><span class="order-status">'+chip+'</span></div>'+
-          '<p>'+(o.items||[]).map(function(l){ return esc(l.title)+(l.quantity>1?' (&times;'+esc(l.quantity)+')':''); }).join('<br>')+'</p>'+
-          '<div class="order-meta">'+meta.map(function(m){ return '<span>'+m+'</span>'; }).join('')+'</div>'+
-          (link(o.statusUrl)?'<a class="btn btn-ghost" href="'+link(o.statusUrl)+'" target="_blank" rel="noopener">View Order</a>':'')+'</article>';
-      }).join('');
-      view(true);
-    };
-    var loadOrders=function(){
-      var a=getAuth(); if(!a||!a.token) return Promise.resolve(false);
-      return api({op:'orders',token:a.token}).then(function(d){
-        if(d&&d.customer){ orders(d.customer); return true; }
-        if(d&&d.error==='signed_out') setAuth(null);   /* keep the session through a store outage */
-        throw new Error('orders');
-      });
-    };
-    form.addEventListener('submit',function(e){
-      e.preventDefault(); tell('');
-      var v=function(id){ return $(id).value.trim(); }, email=v('email'), pass=$('password').value, sb=$('authSubmit'), label=sb.textContent;
-      if(!email||!pass) return tell('Enter your email and password.');
-      var full=v('fullname'), sp=full.indexOf(' '), joining=mode==='signup';
-      sb.disabled=true; sb.textContent='One moment\u2026';
-      api(joining?{op:'signup',email:email,password:pass,firstName:sp>0?full.slice(0,sp):full,lastName:sp>0?full.slice(sp+1):''}:{op:'signin',email:email,password:pass}).then(function(d){
-        if(!d||!d.token) return tell((d&&d.error)||DOWN);
-        setAuth({token:d.token,expiresAt:d.expiresAt||null}); $('password').value='';
-        if(joining) fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},   /* the office customer list, never the password */
-          body:new URLSearchParams({'form-name':'customer-signups',fullname:full,email:email,company:v('company'),phone:v('phone')}).toString()}).catch(function(){});
-        return loadOrders().catch(function(){ tell('You are signed in, but your orders did not load. Refresh the page to try again.'); });
-      }).catch(function(){ tell(DOWN); }).then(function(){ sb.disabled=false; sb.textContent=label; });
-    });
-    $('forgotLink').addEventListener('click',function(){
-      var email=$('email').value.trim(); if(!email){ tell('Enter your email above first.'); return $('email').focus(); }
-      api({op:'recover',email:email}).then(function(d){ d&&d.ok?tell('Password reset sent. Check your inbox.',true):tell((d&&d.error)||DOWN); }).catch(function(){ tell(DOWN); });
-    });
-    $('signOut').addEventListener('click',function(){
-      var a=getAuth(); if(a&&a.token) api({op:'signout',token:a.token}).catch(function(){});
-      setAuth(null); $('orderList').textContent=''; view(false); $('email').focus();
-    });
-    setMode('signin');
-    if(getAuth()) loadOrders().catch(function(){ if(getAuth()) tell('We could not load your orders just now. Refresh the page to try again.'); });
   }
 
   /* ---------------- start ---------------- */

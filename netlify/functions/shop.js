@@ -1,9 +1,8 @@
 /* Michigan Shippers Supply — Shopify backend proxy (Netlify Function).
-   One endpoint (/api/shop) for everything the storefront needs from Shopify:
+   One endpoint (/api/shop) for what the storefront needs from Shopify:
      - catalog: live prices + availability for every product on store.html
      - checkout: builds a real Shopify cart and returns its secure checkoutUrl
-     - signup / signin / signout / recover: classic Shopify customer accounts
-     - orders: the signed-in customer's real orders + carrier tracking
+   Sign in and past orders are Shopify's own hosted page, so no password ever passes through here.
    Secrets live in Netlify env vars, never in the browser:
      SHOPIFY_STOREFRONT_TOKEN  (required to go live — Storefront API access token
                                 from the "Website Product Sync" custom app once
@@ -106,119 +105,10 @@ async function opCheckout(body) {
   return { configured: true, error: friendly(c.userErrors) };
 }
 
-async function opSignin(body) {
-  const email = str(body.email, 200), password = str(body.password, 200);
-  if (!email || !password) return { configured: true, error: "Enter your email and password." };
-  const q = `mutation($input: CustomerAccessTokenCreateInput!) {
-    customerAccessTokenCreate(input: $input) {
-      customerAccessToken { accessToken expiresAt }
-      customerUserErrors { message }
-    }
-  }`;
-  const d = await gql(q, { input: { email, password } });
-  const r = d.customerAccessTokenCreate;
-  if (r.customerAccessToken) {
-    return { configured: true, token: r.customerAccessToken.accessToken, expiresAt: r.customerAccessToken.expiresAt };
-  }
-  return { configured: true, error: friendly(r.customerUserErrors) };
-}
-
-async function opSignup(body) {
-  const email = str(body.email, 200), password = str(body.password, 200);
-  if (!email || !password) return { configured: true, error: "Enter your email and a password." };
-  const input = { email, password };
-  const firstName = str(body.firstName, 100), lastName = str(body.lastName, 100);
-  if (firstName) input.firstName = firstName;
-  if (lastName) input.lastName = lastName;
-  const q = `mutation($input: CustomerCreateInput!) {
-    customerCreate(input: $input) {
-      customer { id }
-      customerUserErrors { message }
-    }
-  }`;
-  const d = await gql(q, { input });
-  const r = d.customerCreate;
-  if (!r.customer) return { configured: true, error: friendly(r.customerUserErrors) };
-  // account created — sign them straight in
-  return opSignin(body);
-}
-
-async function opSignout(body) {
-  const token = str(body.token, 400);
-  if (token) {
-    const q = `mutation($t: String!) { customerAccessTokenDelete(customerAccessToken: $t) { deletedAccessToken } }`;
-    try { await gql(q, { t: token }); } catch (e) { /* best effort — client clears its copy regardless */ }
-  }
-  return { configured: true, ok: true };
-}
-
-async function opRecover(body) {
-  const email = str(body.email, 200);
-  if (!email) return { configured: true, error: "Enter your email first." };
-  const q = `mutation($email: String!) { customerRecover(email: $email) { customerUserErrors { message } } }`;
-  const d = await gql(q, { email });
-  const errs = d.customerRecover && d.customerRecover.customerUserErrors;
-  // Shopify throttles repeat requests; treat "already sent" style errors as success
-  if (errs && errs.length && !/reset/i.test(errs[0].message || "")) {
-    return { configured: true, error: friendly(errs) };
-  }
-  return { configured: true, ok: true };
-}
-
-async function opOrders(body) {
-  const token = str(body.token, 400);
-  if (!token) return { configured: true, error: "signed_out" };
-  const q = `query($t: String!) {
-    customer(customerAccessToken: $t) {
-      firstName lastName email
-      orders(first: 20, sortKey: PROCESSED_AT, reverse: true) {
-        edges { node {
-          name processedAt financialStatus fulfillmentStatus statusUrl
-          totalPrice { amount currencyCode }
-          lineItems(first: 20) { edges { node { title quantity } } }
-          successfulFulfillments(first: 5) {
-            trackingCompany
-            trackingInfo(first: 5) { number url }
-          }
-        } }
-      }
-    }
-  }`;
-  const d = await gql(q, { t: token });
-  if (!d.customer) return { configured: true, error: "signed_out" }; // token expired/invalid
-  const c = d.customer;
-  return {
-    configured: true,
-    customer: {
-      firstName: c.firstName || "",
-      lastName: c.lastName || "",
-      email: c.email || "",
-      orders: c.orders.edges.map(({ node: o }) => ({
-        name: o.name,
-        processedAt: o.processedAt,
-        financialStatus: o.financialStatus,
-        fulfillmentStatus: o.fulfillmentStatus,
-        statusUrl: o.statusUrl || null,
-        total: money(o.totalPrice),
-        items: o.lineItems.edges.map(({ node: li }) => ({ title: li.title, quantity: li.quantity })),
-        fulfillments: (o.successfulFulfillments || []).map((f) => ({
-          company: f.trackingCompany || null,
-          tracking: (f.trackingInfo || []).map((t) => ({ number: t.number, url: t.url || null })),
-        })),
-      })),
-    },
-  };
-}
-
 const OPS = {
   status: async () => ({ configured: true }),
   catalog: opCatalog,
   checkout: opCheckout,
-  signin: opSignin,
-  signup: opSignup,
-  signout: opSignout,
-  recover: opRecover,
-  orders: opOrders,
 };
 
 exports.handler = async (event) => {

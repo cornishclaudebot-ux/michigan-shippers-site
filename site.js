@@ -1,4 +1,4 @@
-/* Shared behaviour on every page: desktop menus, cart count, visit source, anonymous click counts. */
+/* Shared behaviour on every page: cart count, visit source, anonymous click counts. */
 (function(){
   "use strict";
   /* Storage can be blocked (private modes, strict settings), and then even reading
@@ -71,19 +71,6 @@
     },true);
   })();
 
-  /* ---- desktop menus: one open at a time, close on click away or Escape ---- */
-  function closeDrops(except){
-    document.querySelectorAll('.nav-drop[open]').forEach(function(d){ if(d!==except) d.removeAttribute('open'); });
-  }
-  document.querySelectorAll('.nav-drop').forEach(function(d){
-    d.addEventListener('toggle', function(){ if(d.open) closeDrops(d); });
-  });
-  document.addEventListener('click', function(e){ if(!e.target.closest('.nav-drop summary,.nav-drop .drop')||e.target.closest('.drop a')) closeDrops(); });
-  document.addEventListener('keydown', function(e){
-    var d=e.key==='Escape'&&document.querySelector('.nav-drop[open]');
-    if(d){ d.removeAttribute('open'); d.querySelector('summary').focus(); }
-  });
-
   /* ---- keyboard focus never lands behind a floating bar ---- */
   document.addEventListener('focusin', function(e){
     var t=e.target; if(!t.matches(':focus-visible')||t.closest('.nav,.tabs,.qtray,.cart-drawer,.chat-panel,dialog')) return;
@@ -112,9 +99,13 @@
       try{ ref=document.referrer?new URL(document.referrer).hostname:''; }catch(e){}
       if(ref.replace(/^www\./,'')===location.hostname.replace(/^www\./,'')) ref='';
       var tag=['utm_source','utm_medium','utm_campaign'].map(function(k){ return q.get(k); }).filter(Boolean).join(' / ');
+      if(!tag) tag=q.has('gclid')?'Google ad':q.has('fbclid')?'Facebook or Instagram':q.has('ttclid')?'TikTok':'';
       localStorage.setItem('mss_source', ((tag||ref||'direct')+', first page '+location.pathname+', '+new Date().toISOString().slice(0,10)).slice(0,200));
     }
   }catch(e){}
+
+  /* how many separate visits, so the office knows a returning customer */
+  try{ if(!sessionStorage.getItem('mss_seen')){ sessionStorage.setItem('mss_seen','1'); localStorage.setItem('mss_visits',(+localStorage.getItem('mss_visits')||0)+1); } }catch(e){}
 
   /* ---- anonymous counts: never a name, address, message or file ---- */
   window.mssTrack=function(name,data){ try{ if(window.umami&&umami.track) umami.track(name,data); }catch(e){} };
