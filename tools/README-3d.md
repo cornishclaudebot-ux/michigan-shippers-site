@@ -19,6 +19,7 @@ Blender's Cycles renderer as a Python package, so the Blender app is not needed.
 * Render one process at a time. If it stops, run it again: finished frames are skipped.
 * The home page press is `tools/press.py`, using the same studio: `python tools/press.py wide.png 2400 1350 200 wide` (or `1170 1350 200 tall`)
   for the still, and `N=96 python tools/press.py FRAMES 1600 900 56 wide` for the loop, which repeats exactly after 96 frames.
+  Run `python tools/webtex.py tools` once first: it draws the web itself (grain, die lines, print marks), which has to travel with the labels.
   `press.js` plays it only while on screen, with a pause button, and never for reduced motion or data saver.
 * Product pictures never move by themselves. `stage.js` turns a product only when a visitor drags it or taps an arrow,
   and fetches the angles only then.

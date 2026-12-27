@@ -1,6 +1,6 @@
 /* Shared menu, footer and head for every page. Edit here, then run: node tools/build.js
    The build stamps them into every page, so no page can drift. */
-const V = '?v=20261233';
+const V = '?v=20261234';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* on = which menu entry is current: home | labels | store | account | quote | '' */
