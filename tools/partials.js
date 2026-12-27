@@ -1,6 +1,6 @@
 /* Shared menu, footer and head for every page. Edit here, then run: node tools/build.js
    The build stamps them into every page, so no page can drift. */
-const V = '?v=20261231';
+const V = '?v=20261233';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* on = which menu entry is current: home | labels | store | account | quote | '' */
@@ -49,7 +49,7 @@ function footer() {
       <h4>Contact</h4>
       <a href="tel:+16169356680">(616) 935-6680</a>
       <a href="tel:+18004424639">Toll free (800) 442-4639</a>
-      <a href="mailto:customerservice@michiganshippers.com">customerservice@michiganshippers.com</a>
+      <a href="mailto:customerservice@michiganshippers.com">customerservice@<wbr>michiganshippers.com</a>
       <a href="https://maps.google.com/?q=17369+Taft+Rd%2C+Spring+Lake%2C+MI+49456" target="_blank" rel="noopener">17369 Taft Rd<br>Spring Lake, MI 49456</a>
       <p>Monday to Friday, 9:00 AM to 5:00 PM</p>
     </div>

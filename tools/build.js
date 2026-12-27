@@ -178,7 +178,7 @@ ${o.noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#0e1620" />
 <link rel="icon" type="image/png" sizes="128x128" href="${o.abs ? '/' : ''}images/favicon-128.png" />
-<link rel="apple-touch-icon" href="${o.abs ? '/' : ''}images/favicon-128.png" />
+<link rel="apple-touch-icon" href="${o.abs ? '/' : ''}images/touch-icon-180.png" />
 ${o.abs ? '<base href="/" />\n' : ''}<script>document.documentElement.className='js';</script>
 <link rel="stylesheet" href="site.css${V}" />
 ${o.css ? `<link rel="stylesheet" href="${o.css}${V}" />\n` : ''}${o.head || ''}
