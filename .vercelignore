@@ -21,3 +21,9 @@ images/logo-vertical-light.orig.png
 # System
 .DS_Store
 .git
+
+# Build sources and notes, not pages
+tools/
+AGENTS.md
+CLAUDE.md
+.github/

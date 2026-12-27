@@ -7,8 +7,10 @@
    grounding: 'grounded' = the site or a real printed sample
    already backs this. 'standard' = a genuine label-industry
    standard we offer as a starting point, not a site claim.
+   min_order is set only on real foil lid rows, the only product
+   with a minimum. The badge and the note both come from it.
    Regenerate the category pages after editing:
-     node build-label-pages.js
+     node tools/build.js
    ============================================================ */
 window.MSS_LABELS = [
  {
@@ -541,7 +543,8 @@ window.MSS_LABELS = [
       "label": "Die-cut lids, stacked flat",
       "detail": "Hand sealing, 5,000 lid minimum"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Coffee bag front label",
@@ -1039,7 +1042,8 @@ window.MSS_LABELS = [
       "label": "House Blend",
       "detail": "Signature blend for a retail box"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Cocoa, Cider, and Tea Pod Lid",
@@ -1083,7 +1087,8 @@ window.MSS_LABELS = [
       "label": "Peppermint Tea",
       "detail": "Mint cup, often a holiday item"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Variety Pack Lid Set",
@@ -1127,7 +1132,8 @@ window.MSS_LABELS = [
       "label": "12 Flavor Set",
       "detail": "Twelve designs, full range in one"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Private Label and Co-Pack Lid",
@@ -1159,7 +1165,8 @@ window.MSS_LABELS = [
       "label": "One Color On Foil",
       "detail": "Single color over the plain foil"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Seasonal and Limited Edition Lid",
@@ -1203,7 +1210,8 @@ window.MSS_LABELS = [
       "label": "Summer Limited Run",
       "detail": "Short summer flavor, small quantity"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Die-Cut Lids, Stacked",
@@ -1235,7 +1243,8 @@ window.MSS_LABELS = [
       "label": "5,000 Per Case",
       "detail": "Full case of flat lids"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Wide-Mouth Pod Lid",
@@ -1267,7 +1276,8 @@ window.MSS_LABELS = [
       "label": "3.25\" Circle",
       "detail": "Widest bowl format we run"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Small-Format Capsule Lid",
@@ -1299,7 +1309,8 @@ window.MSS_LABELS = [
       "label": "1.75\" Circle",
       "detail": "Largest of the small formats"
      }
-    ]
+    ],
+    "min_order": 5000
    },
    {
     "label": "Pod Carton Front Label",

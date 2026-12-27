@@ -3,7 +3,11 @@
 <!-- BEGIN:cornish-house-rules -->
 ## This project
 
-* Static pages plus serverless functions. `main` deploys to Vercel. GitHub Pages also builds a copy, but the functions do not run there, so test forms and chat on the Vercel address.
+* Static pages plus serverless functions. **Netlify serves michiganshippers.com from `main`.** Vercel also deploys `main` (michigan-shippers.vercel.app) and hosts `/api/quote`, which Netlify passes through. Each production deploy costs account credits, so batch pushes.
+* Do not hand edit the root `.html` files, `sitemap.xml` or `robots.txt`. They are written by `node tools/build.js` from `tools/pages/`, `tools/partials.js` (menu and footer), `tools/labels-data.js` and `catalog.js`. Run it, then commit what it writes. Bump `V` in `tools/partials.js` when any css or js changes.
+* The quote form has two delivery paths and needs both (see `quote-form.js`). Success means Netlify's "submission has been received" page or JSON `{ok:true}`, never a bare 200. `.github/workflows/site-check.yml` checks both every six hours without storing or sending anything.
+* `min_order` in `tools/labels-data.js` marks real foil lid rows, the only product with a minimum (5,000). Badges and notes come from it.
+* The cart opens only for products the live Shopify catalog confirms.
 * The company was founded in 1969. Never write 1959.
 * The only contact email is customerservice@michiganshippers.com. Never bring back the old sales address.
 * `/api/chat` expects messages shaped `{role, text}`. The shape `{role, content}` returns an "empty" error that looks like a model failure and is not one.

@@ -1,0 +1,23 @@
+# Checks the live site. If anything customers need is broken the run fails and GitHub emails
+# the repo owner. It never stores a lead or emails the office: the form check fills the trap
+# field, which Netlify confirms and discards, and the backup check sends an empty body.
+name: Site check
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/check-live.js
+  pages-match-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/build.js && git diff --exit-code --stat

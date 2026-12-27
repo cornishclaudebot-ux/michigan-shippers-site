@@ -1,176 +1,101 @@
-/* Michigan Shippers Supply — Help chat widget.
-   Self-contained, no backend. Answers common questions from a knowledge base
-   grounded in the real business info; defers anything it can't answer to email.
-   Copy intentionally avoids em dashes (owner preference). */
-(function () {
+/* Help chat. Asks /api/chat (Google Gemini behind our function) and falls back to the written
+   answers below if that fails for any reason. The panel is built on first open, so it costs a
+   visitor nothing. Messages go as {role, text}. Never state a price, a promised date or a
+   compliance guarantee here. */
+(function(){
   "use strict";
+  var Q="<a href='quote.html'>Get a Quote</a>", E="<a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>", P="<a href='tel:+16169356680'>(616) 935-6680</a>";
+  /* Only the foil lids that seal pods have a minimum. A pod carton label, a foil sticker or a
+     label for a tin lid is an ordinary label. */
+  var OTHER=/\b(labels?|stickers?|cartons?|cases?|box(es)?|tins?|metal|plastic|jars?|bottles?|shipping|barcodes?|warning|safety|asset|inventory|candles?|food|wine|beer)\b/;
+  function lid(t){
+    if(/\b(foil|metallic|pods?|keurig|k ?cups?) (pod |cup )?lids?\b/.test(t)) return !/\blids? (carton |box |case )?(labels?|stickers?)\b/.test(t);
+    return /\b(lids?|keurig|k ?cups?|pods?)\b/.test(t)&&!OTHER.test(t);
+  }
 
-  // ---- AI backend (optional, fully graceful) ----
-  // When AI_ENABLED is true, the widget asks the Netlify function (Google Gemini, free tier).
-  // If that call fails for ANY reason (not configured yet, rate limit, network, API error),
-  // it silently falls back to the scripted knowledge base below + the email handoff.
-  // GO-LIVE: flip AI_ENABLED to true once the Netlify function + GEMINI_API_KEY are set.
-  var AI_ENABLED = true;
-  var AI_ENDPOINT = "/api/chat";
-  var history = [];
-
-  // ---- Knowledge base (grounded in the site's real content) ----
-  var KB = [
-    { keys: ["what do you print", "what do you make", "what can you print", "products", "services", "what do you offer", "types of label", "kinds of label", "what kind", "what we print"],
-      a: "We print custom labels of all kinds: product labels, food &amp; packaging, candy, wine/beer/beverage, barcode &amp; shipping, and Keurig-compatible foil lids for coffee pods. We also do custom brand design, print &amp; apply systems, and thermal transfer printers. The full list is on <a href='labels.html'>Our Labels</a>." },
-    { keys: ["turnaround", "how fast", "how long does", "how soon", "lead time", "deadline", "rush", "urgent", "hurry", "quick", "when can i get", "speed"],
-      a: "Most orders ship in <strong>10 days or less</strong>, the same fast turnaround for first runs, big production orders, and foil lids alike. On a tight deadline? Rush jobs are handled case by case and we can often move fast, so tell us your date or call <strong>(616) 935-6680</strong> and we'll do our best." },
-    { keys: ["minimum", "minimums", "moq", "smallest order", "small order", "how few", "small batch", "small run", "minimum order"],
-      a: "It depends on the product! Custom <strong>foil lids</strong> (our Keurig-compatible coffee-pod lids) have a <strong>5,000-lid minimum</strong>. Everything else has <strong>no minimum</strong>, so first runs and small batches are welcome. What are you looking to print? For specifics, our labeling specialists are happy to help at <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>." },
-    { keys: ["file", "files", "format", "formats", "artwork", "vector", "illustrator", "design file", "eps", "pdf", "svg", "tiff", "what should i send"],
-      a: "Vector files are best: <strong>.AI, .EPS, .PDF, and .SVG</strong> stay crisp at any size. High-resolution <strong>.PNG</strong> or <strong>.TIFF</strong> work too. No artwork yet? Our in-house design team will build it for you." },
-    { keys: ["foil", "lid", "lids", "keurig", "k cup", "kcup", "k-cup", "coffee pod", "pods", "metal", "tin", "metallic"],
-      a: "Yes! We still print on foil. We make <strong>Keurig-compatible metallic foil lids</strong> that seal single-serve coffee and cocoa cups (we print for Crazy Cups, Green Mountain Coffee, Brooklyn Bean and more), plus durable metal and tin labels most printers won't touch. Foil lids ship on the same 10-days-or-less timeline." },
-    { keys: ["proof", "approve", "approval", "see before", "preview"],
-      a: "Yes. We send a <strong>proof for your approval</strong> before anything goes to press, so you know exactly what you're getting." },
-    { keys: ["sample", "samples", "free sample", "free samples", "send a sample", "get a sample", "request a sample"],
-      a: "Yes! We're happy to send <strong>free samples at no cost</strong>. Just email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a> and let us know what you'd like to see." },
-    { keys: ["international", "internationally", "ship internationally", "international shipping", "outside the us", "outside the united states", "canada", "mexico", "overseas", "export", "other countries", "ship abroad"],
-      a: "We focus on the <strong>United States</strong>, but we can sometimes accommodate an international order. Email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a> and we'll see what we can do." },
-    { keys: ["material", "materials", "stock", "print on", "substrate", "paper", "film", "finish", "finishes"],
-      a: "We print on paper and film label stocks in a range of finishes, plus metal and foil, including Keurig-compatible coffee-pod lids and durable tin labels." },
-    { keys: ["where are you", "location", "address", "spring lake", "located", "find you", "visit", "michigan"],
-      a: "We're a family-owned shop in <strong>Spring Lake, Michigan</strong> (17369 Taft Rd, Spring Lake, MI 49456), in business since 1969." },
-    { keys: ["ship", "shipping", "deliver", "delivery", "nationwide", "out of state", "where do you ship", "do you ship"],
-      a: "We ship <strong>across the entire United States</strong>." },
-    { keys: ["hours", "open", "closed", "when are you open", "what time"],
-      a: "Our hours are <strong>Monday to Friday, 9:00 AM to 5:00 PM</strong>." },
-    { keys: ["contact", "phone", "call", "number", "reach", "talk to", "speak to", "get in touch"],
-      a: "You can call <strong>(616) 935-6680</strong> (toll-free 800-442-4639) or email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>. The <a href='index.html#contact'>Get a Quote</a> form is the fastest way to start." },
-    { keys: ["quote", "price", "pricing", "cost", "how much", "estimate", "expensive", "rate", "rates", "ballpark"],
-      a: "Pricing depends on your label type, size, quantity, and material, so the fastest way to a fair number is the <a href='index.html#contact'>Get a Quote</a> form (you can even upload your artwork) or email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>. No pressure, and our labeling specialists will get you a fair number." },
-    { keys: ["white glove", "white-glove", "premium", "managed inventory", "just in time", "just-in-time", "hold inventory", "never run out", "dedicated specialist"],
-      a: "Our premium <strong>Managed Inventory &amp; Just-in-Time</strong> program is white-glove: a dedicated specialist, your labels held and ready, and printing on demand so you never run out or tie up cash. Ask about a private consultation on the <a href='index.html#programs'>home page</a>." },
-    { keys: ["design help", "no design", "dont have a design", "do not have", "help with design", "create a design", "make a design", "logo"],
-      a: "No problem at all. Our <strong>in-house design team</strong> builds out your label from a sketch, an idea, or nothing at all, then makes it print-ready." },
-    { keys: ["compliance", "regulatory", "fda", "nutrition", "ingredient", "requirements", "legal"],
-      a: "We've handled food, beverage, and product label <strong>compliance</strong> for decades (nutrition, ingredients, regulatory details), so your label passes the first time." },
-    { keys: ["how long in business", "experience", "how many years", "family owned", "established", "history", "1959", "how old"],
-      a: "We've been <strong>family-owned and operated since 1969</strong>, that's 57 years putting brands on the shelf." },
-    { keys: ["barcode", "shipping label", "scan", "scannable"],
-      a: "We print scannable, durable <strong>barcode and shipping labels</strong>, optionally branded, so products move cleanly through retail and the warehouse." },
-    { keys: ["place an order", "buy", "purchase", "i need", "i want", "order"],
-      a: "Happy to get that started! The best first step is a quick quote so we can size the job and price it right: use the <a href='index.html#contact'>Get a Quote</a> form (upload artwork if you have it) or email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>." }
+  /* First match wins, so the question being asked comes before the product it mentions. */
+  var ANSWERS=[
+    [/\b(human|person|someone|representative|agent)\b/, "Happy to connect you. Call "+P+" or email "+E+". We are in Monday to Friday, 9:00 AM to 5:00 PM."],
+    [/\b(where is|track|tracking|status)\b.*\b(order|package|shipment)\b|\btrack(ing)?\b/, "For supply orders, <a href='account.html'>sign in here</a>. For a custom label order, call "+P+" and we will look it up."],
+    [/\b(price|prices|pricing|cost|costs|how much (is|are|do|does|would|for)|quote|estimate|ballpark|rates?|expensive|cheap)\b/, "Every label is priced to the job: type, size, material and quantity. Send those through "+Q+" and a specialist will price it for you. It is free."],
+    [/\b(minimums?|moq|smallest|how few|how many (do|must) (i|we) (need|have)|small (batch|run|order)|at least)\b/, function(t){
+      return lid(t)?"Foil lids start at <strong>5,000 lids</strong>. They are our only product with a minimum."
+        :OTHER.test(t)?"No minimum on those. First runs and small batches are welcome."
+        :"What are you looking to print? It depends on the product, so tell me and I can answer exactly."; }],
+    [/\b(rush|urgent|asap|hurry|deadline|tomorrow|this week)\b/, "Tell us your date and we will do our best. Rush jobs are handled case by case, so calling "+P+" is quickest."],
+    [/\b(turnaround|how (fast|soon|long|quick)|lead time|when (can|will|would))\b/, "Most orders ship in <strong>10 days or less</strong>, foil lids included."],
+    [/\b(sample|samples)\b/, "Samples are free. Email "+E+" and tell us what you would like to see."],
+    [/\b(proof|proofs|approve|approval)\b/, "Yes. We send a proof for your approval before anything goes to press."],
+    [/\b(no design|need a design|design (help|it|my|a)|help (me )?design|logo|designer)\b/, "Our design team can start from a sketch, an idea or nothing at all. Tell us about it through "+Q+"."],
+    [/\b(files?|format|artwork|vector|illustrator|eps|pdf|svg|tiff?|png|jpe?g)\b/, "AI, EPS, PDF and SVG print sharpest. High resolution PNG or TIFF also work. You can attach up to 5 files in "+Q+"."],
+    [/\b(canada|mexico|international(ly)?|overseas|abroad|outside the (us|united states))\b/, "We focus on the United States but can sometimes help with an international order. Email "+E+" to check."],
+    [/\b(where (do|can) you (ship|deliver)|do you (ship|deliver)|ship to|nationwide|shipping (cost|area|time)|deliver(y)?)\b/, "We ship across the entire United States."],
+    [/\b(fda|nutrition|compliance|compliant|regulat\w*|ingredients?|allergens?)\b/, "We have decades of experience printing nutrition, ingredient and safety labels and will lay yours out with you. Final wording and approval stay with you and your regulator."],
+    [/\b(managed|just in time|hold (my )?inventory|white glove|storage)\b/, "Our managed inventory program holds your labels and prints to your real demand. <a href='quote.html?type=managed'>Ask for a private consultation</a>."],
+    [/\b(hours|open|closed)\b/, "Monday to Friday, 9:00 AM to 5:00 PM."],
+    [/\b(where are you|address|located|location|visit|spring lake)\b/, "17369 Taft Rd, Spring Lake, MI 49456."],
+    [/\b(how old|history|family|how many years|in business|since when)\b/, "Family owned and operated since 1969. That is 57 years."],
+    [/\b(phone|call|email|contact|reach)\b/, "Call "+P+", toll free <a href='tel:+18004424639'>(800) 442-4639</a>, or email "+E+"."],
+    [/\b(printers?|ribbons?|printhead|scanner|applicator|supplies|zebra|sato|datamax|honeywell|software)\b/, "We carry printers, ribbons, applicators, scanners and software. <a href='store.html'>Shop supplies</a>."],
+    [lid, "Yes, we print Keurig compatible foil lids for coffee, cocoa and tea pods. <a href='labels-foil-lids.html'>See the lid specs</a>."],
+    [/\b(shipping|carton|pallet|4 ?x ?6)\b/, "Yes, we print those. <a href='labels-shipping-labels.html'>See shipping label specs</a>."],
+    [/\b(barcodes?|upc|gs1|rack|bin)\b/, "Yes, we print those. <a href='labels-barcode-labels.html'>See barcode label specs</a>."],
+    [/\b(warning|safety|hazard|caution|danger)\b/, "Yes, we print those. <a href='labels-warning-safety.html'>See warning label specs</a>."],
+    [/\b(asset|serial|nameplate|rating plate)\b/, "Yes, we print those. <a href='labels-asset-serial.html'>See asset label specs</a>."],
+    [/\b(inventory|dots?|color cod\w*)\b/, "Yes, we print those. <a href='labels-inventory-dots.html'>See inventory label specs</a>."],
+    [/\b(food|candy|coffee|sauce|wine|beer|beverage|drink)\b/, "Yes, we print those. <a href='labels-food-beverage.html'>See food and beverage specs</a>."],
+    [/\b(material|materials|stock|paper|film|finish|finishes|metal|tin)\b/, "Paper and film stocks in a range of finishes, plus metal and foil."],
+    [/\b(print|make|offer|labels?|stickers?|jars?|bottles?|boxes)\b/, "We print eight kinds of label, from product and food to barcode and safety. <a href='labels.html'>See them all</a>, or tell me what it goes on."],
+    [/\b(thanks?|thank you|thx)\b/, "You are welcome. Anything else?"],
+    [/^\s*(hi|hello|hey|good (morning|afternoon|evening))\b/, "Hi. What are you looking to print?"]
   ];
-  var GREET = ["hi", "hello", "hey", "yo", "howdy", "good morning", "good afternoon", "good evening"];
-  var THANKS = ["thank", "thanks", "thx", "appreciate", "awesome", "perfect"];
-  var BYE = ["bye", "goodbye", "see ya", "that is all", "thats all", "no thanks"];
-  var FALLBACK = "Great question, and I want to make sure you get the right answer from a real person. The quickest way is to email our team at <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a> or use the <a href='index.html#contact'>Get a Quote</a> form. Tell us what you're printing and roughly how many, and one of our labeling specialists will get right back to you.";
-
-  function norm(s) { return " " + String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " "; }
-  function ws(t, k) { return t.indexOf(" " + k.trim()) > -1; }            // word-start (lets stems match: minimum -> minimums)
-  function ww(t, k) { return t.indexOf(" " + k.trim() + " ") > -1; }      // whole word (for short greeting words)
-
-  function answer(input) {
-    var t = norm(input), best = null, score = 0, i, j;
-    for (i = 0; i < KB.length; i++) {
-      var sc = 0;
-      for (j = 0; j < KB[i].keys.length; j++) { if (ws(t, KB[i].keys[j])) { sc += KB[i].keys[j].indexOf(" ") > -1 ? 2 : 1; } }
-      if (sc > score) { score = sc; best = KB[i]; }
-    }
-    if (score >= 1 && best) { return best.a; }
-    for (i = 0; i < THANKS.length; i++) { if (ws(t, THANKS[i])) { return "You're welcome! Anything else I can help with? When you're ready, the <a href='index.html#contact'>Get a Quote</a> form takes about a minute."; } }
-    for (i = 0; i < BYE.length; i++) { if (ws(t, BYE[i])) { return "Thanks for stopping by! Reach us anytime at <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a> or (616) 935-6680."; } }
-    for (i = 0; i < GREET.length; i++) { if (ww(t, GREET[i])) { return "Hi there! I can help with what we print, turnaround, file types, foil lids, and getting a quote. What are you working on?"; } }
-    return FALLBACK;
+  function answer(s){
+    var t=String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+    for(var i=0;i<ANSWERS.length;i++) if(typeof ANSWERS[i][0]==='function'?ANSWERS[i][0](t):ANSWERS[i][0].test(t)) return typeof ANSWERS[i][1]==='function'?ANSWERS[i][1](t):ANSWERS[i][1];
+    return "That one is best answered by a person. Call "+P+", email "+E+", or use "+Q+".";
   }
+  window.mssAnswer=answer;
 
-  // ---- UI ----
-  var CHIPS = ["What do you print?", "How fast is turnaround?", "Minimum order?", "Foil lids?", "Get a quote"];
-  var started = false;
+  var fab=document.createElement('button'), panel=null, history=[], body, input;
+  fab.className='chat-fab'; fab.type='button'; fab.setAttribute('aria-label','Ask a question'); fab.setAttribute('aria-expanded','false');
+  fab.innerHTML="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z'/></svg><span>Ask us</span>";
+  document.body.insertBefore(fab,document.querySelector('footer'));
 
-  function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
-
-  var fab = el("<button class='chat-fab' aria-label='Open help chat'>" +
-    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z'/></svg>" +
-    "<span>Ask us</span></button>");
-
-  var panel = el("<div class='chat-panel' role='dialog' aria-label='Help chat'>" +
-    "<div class='chat-head'><span><b>Ask Michigan Shippers</b><small>Quick answers, or we connect you to the team</small></span><button class='chat-close' aria-label='Close chat'>&times;</button></div>" +
-    "<div class='chat-body' id='chatBody'></div>" +
-    "<div class='chat-chips' id='chatChips'></div>" +
-    "<form class='chat-input-row' id='chatForm'><input id='chatInput' type='text' placeholder='Type your question…' autocomplete='off' aria-label='Your message' /><button type='submit'>Send</button></form>" +
-    "<div class='chat-foot'>Automated quick help. For anything else, email <a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>.</div>" +
-    "</div>");
-
-  document.body.appendChild(fab);
-  document.body.appendChild(panel);
-
-  var body = panel.querySelector("#chatBody");
-  var chipsWrap = panel.querySelector("#chatChips");
-  var form = panel.querySelector("#chatForm");
-  var input = panel.querySelector("#chatInput");
-
-  function scroll() { body.scrollTop = body.scrollHeight; }
-  function addMsg(html, who) { var m = el("<div class='chat-msg chat-" + who + "'></div>"); m.innerHTML = html; body.appendChild(m); scroll(); return m; }
-  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-
-  // Canned message (e.g. the welcome): brief typing pause, then show.
-  function botSay(html, delay) {
-    var typing = el("<div class='chat-typing'>typing…</div>"); body.appendChild(typing); scroll();
-    setTimeout(function () { typing.remove(); addMsg(html, "bot"); }, delay || 480);
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function add(html,who){ var m=document.createElement('div'); m.className='chat-msg chat-'+who; m.innerHTML=html; body.appendChild(m); body.scrollTop=body.scrollHeight; return m; }
+  function ask(){
+    var c=window.AbortController?new AbortController():null, t=setTimeout(function(){ if(c) c.abort(); },11000);
+    return fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-8)}),signal:c?c.signal:undefined})
+      .then(function(r){ return r.ok?r.json():null; }).then(function(d){ clearTimeout(t); return d&&d.reply?String(d.reply):null; }).catch(function(){ clearTimeout(t); return null; });
   }
-
-  // Render an AI plain-text reply safely: escape HTML, keep line breaks, linkify our email.
-  function renderReply(t) {
-    return esc(t).replace(/\n+/g, "<br>").replace(/customerservice@michiganshippers\.com/g, "<a href='mailto:customerservice@michiganshippers.com'>customerservice@michiganshippers.com</a>");
-  }
-
-  // Ask the AI backend. Resolves to a reply string, or null to signal "use the scripted answer".
-  function askAI() {
-    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 11000) : null;
-    return fetch(AI_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history.slice(-8) }),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) { if (t) clearTimeout(t); return r.ok ? r.json() : null; })
-      .then(function (d) { return (d && d.reply) ? String(d.reply) : null; })
-      .catch(function () { if (t) clearTimeout(t); return null; });
-  }
-
-  // Handle a user message: try AI first (if enabled); the scripted bot is always the safety net.
-  function respond(text) {
-    var typing = el("<div class='chat-typing'>typing…</div>"); body.appendChild(typing); scroll();
-    function scripted() { typing.remove(); addMsg(answer(text), "bot"); }
-    if (!AI_ENABLED) { setTimeout(scripted, 420); return; }
-    askAI().then(function (reply) {
-      if (reply) { typing.remove(); addMsg(renderReply(reply), "bot"); history.push({ role: "assistant", text: reply }); }
-      else { scripted(); }
-    }, scripted);
-  }
-
-  function send(text) {
-    text = (text || "").trim(); if (!text) return;
-    addMsg(esc(text), "user");
-    history.push({ role: "user", text: text });
-    respond(text);
-  }
-
-  function renderChips() {
-    chipsWrap.innerHTML = "";
-    CHIPS.forEach(function (c) {
-      var chip = el("<button class='chat-chip' type='button'></button>"); chip.textContent = c;
-      chip.addEventListener("click", function () { send(c); });
-      chipsWrap.appendChild(chip);
+  function send(text){
+    text=(text||'').trim(); if(!text) return;
+    add(esc(text),'user'); history.push({role:'user',text:text});
+    var wait=add('One moment\u2026','bot');
+    ask().then(function(r){
+      if(r){ history.push({role:'assistant',text:r}); wait.innerHTML=esc(r).replace(/\n+/g,'<br>').replace(/customerservice@michiganshippers\.com/g,E); }
+      else { var a=answer(text); wait.innerHTML=a; history.push({role:'assistant',text:a.replace(/<[^>]+>/g,'')}); }
+      body.scrollTop=body.scrollHeight;
     });
   }
-
-  function open() {
-    panel.classList.add("open"); fab.style.display = "none";
-    if (!started) { started = true; renderChips(); botSay("Hi! 👋 I'm the Michigan Shippers helper. Ask me about what we print, turnaround, file types, foil lids, or getting a quote. What can I help with?"); }
-    setTimeout(function () { input.focus(); }, 120);
+  function build(){
+    panel=document.createElement('div'); panel.className='chat-panel'; panel.hidden=true; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','Ask a question');
+    panel.innerHTML="<div class='chat-head'><b>Ask Michigan Shippers</b><button type='button' aria-label='Close'>&times;</button></div><div class='chat-body' role='log'></div><div class='chat-chips'></div><form><input type='text' placeholder='Type your question' autocomplete='off' aria-label='Your question'><button class='btn btn-primary'>Send</button></form><p>Automated answers. For a person, call "+P+".</p>";
+    document.body.appendChild(panel);
+    body=panel.querySelector('.chat-body'); input=panel.querySelector('input');
+    ['What do you print?','How fast is it?','Is there a minimum?'].forEach(function(c){
+      var b=document.createElement('button'); b.type='button'; b.textContent=c; b.addEventListener('click',function(){ send(c); }); panel.querySelector('.chat-chips').appendChild(b);
+    });
+    panel.querySelector('.chat-head button').addEventListener('click',close);
+    panel.querySelector('form').addEventListener('submit',function(e){ e.preventDefault(); send(input.value); input.value=''; });
+    add('What are you looking to print? I can answer questions about labels, timing, files and samples.','bot');
   }
-  function close() { panel.classList.remove("open"); fab.style.display = "inline-flex"; }
+  function open(){ if(!panel) build(); panel.hidden=false; fab.hidden=true; input.focus(); if(window.mssTrack) mssTrack('chat-open'); }
+  function close(){ panel.hidden=true; fab.hidden=false; fab.focus(); }
+  fab.addEventListener('click',open);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panel&&!panel.hidden) close(); });
 
-  fab.addEventListener("click", open);
-  panel.querySelector(".chat-close").addEventListener("click", close);
-  form.addEventListener("submit", function (e) { e.preventDefault(); send(input.value); input.value = ""; });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && panel.classList.contains("open")) close(); });
+  /* step aside when the quote form is on screen, so it never sits on a field or the send button */
+  var q=document.getElementById('quoteForm');
+  if(q&&'IntersectionObserver' in window) new IntersectionObserver(function(es){ fab.classList.toggle('away',es[0].isIntersecting); }).observe(q);
 })();

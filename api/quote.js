@@ -1,9 +1,8 @@
 /* Quote form endpoint.
 
-   Replaces Netlify Forms. Netlify deploys on this account are credit-blocked,
-   and Netlify Forms only work when the site is served by Netlify, so moving the
-   site to Vercel meant the quote form had to move with it. This is the primary
-   conversion path for the business, so it fails LOUD rather than silently.
+   Backup path for the quote form. Netlify Forms is the primary (see quote-form.js).
+   This runs on Vercel and netlify.toml passes /api/quote through to it, so a lead
+   still arrives if one host fails. It fails LOUD rather than silently.
 
    Sends through Resend using the key already on this account. Only apexaz.ai is
    a verified sender domain there, so the notification comes FROM apexaz.ai and
@@ -51,9 +50,9 @@ module.exports = async (req, res) => {
   if (!key) return res.status(500).json({ ok: false, error: "email_not_configured" });
 
   const fields = [
-    ["Name", name], ["Email", email], ["Phone", body.phone],
+    ["Name", name], ["Email", email], ["Phone", body.phone], ["Company", body.company],
     ["Label type", body.label_type], ["Quantity", body.quantity],
-    ["Deadline", body.deadline],
+    ["Deadline", body.deadline], ["How they found us", body.source],
   ].filter(([, v]) => String(v || "").trim());
 
   const message = String(body.message || "").trim();
@@ -64,7 +63,8 @@ module.exports = async (req, res) => {
   for (const a of (Array.isArray(body.attachments) ? body.attachments : []).slice(0, 6)) {
     const content = String(a && a.content || "");
     const filename = String(a && a.filename || "artwork").slice(0, 120);
-    if (!content) continue;
+    // An empty file means artwork went missing on the way. Say so instead of dropping it.
+    if (!content) return res.status(400).json({ ok: false, error: "empty_attachment" });
     total += content.length;
     if (total > MAX_TOTAL_B64) {
       return res.status(413).json({ ok: false, error: "attachments_too_large" });
@@ -106,6 +106,12 @@ module.exports = async (req, res) => {
       const detail = await r.text().catch(() => "");
       console.error("resend failed", r.status, detail.slice(0, 300));
       return res.status(502).json({ ok: false, error: "send_failed" });
+    }
+    // Only a message id proves the mail service accepted it.
+    const sent = await r.json().catch(() => null);
+    if (!sent || !sent.id) {
+      console.error("resend gave no message id");
+      return res.status(502).json({ ok: false, error: "send_unconfirmed" });
     }
     return res.status(200).json({ ok: true });
   } catch (e) {

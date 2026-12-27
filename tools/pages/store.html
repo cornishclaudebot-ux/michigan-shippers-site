@@ -1,0 +1,21 @@
+  <section class="wrap top shop-top">
+    <h1>Shop supplies</h1>
+    <form class="find" role="search"><label for="shopFind">Search supplies</label><input id="shopFind" type="search" placeholder="Search printers, ribbons, brands" autocomplete="off" /><span id="findCount" role="status"></span></form>
+  </section>
+  <nav class="chips" id="chips" aria-label="Supply categories"><div class="wrap">{{CHIPS}}</div></nav>
+  <div class="wrap">
+    <p class="shop-note" id="shopNote" hidden>Online ordering is paused because the store is not answering. You can still get a quote on any item, or call <a href="tel:+16169356680">(616) 935-6680</a>.</p>
+    <p class="shop-note" id="findNone" hidden>Nothing matches that. <a href="quote.html?type=supplies">Tell us what you need</a> and we will find it.</p>
+    <noscript><p class="shop-note">Online ordering needs JavaScript. To order without it, call <a href="tel:+16169356680">(616) 935-6680</a>.</p></noscript>
+{{SHOP}}
+  </div>
+<div class="cart-overlay" id="cartOverlay" hidden></div>
+<aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Your cart" hidden>
+  <div class="cart-head"><h2>Your cart</h2><button class="cart-close" id="cartClose" type="button" aria-label="Close cart">&times;</button></div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot" id="cartFoot" hidden>
+    <div class="subtotal"><span>Subtotal</span><b id="cartSubtotal"></b></div>
+    <button class="btn btn-primary" id="checkoutBtn" type="button" disabled>Checkout</button>
+    <p id="cartNote" role="status"></p>
+  </div>
+</aside>
