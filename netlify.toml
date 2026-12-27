@@ -20,6 +20,14 @@
   to = "/.netlify/functions/shop"
   status = 200
 
+# Backup path for the quote form. The email function lives on Vercel, so this
+# host passes the request through instead of returning 404.
+[[redirects]]
+  from = "/api/quote"
+  to = "https://michigan-shippers.vercel.app/api/quote"
+  status = 200
+  force = true
+
 # About page removed 2026-07-10 (merged into the homepage). Old links land on the
 # contact/quote section so nothing 404s.
 [[redirects]]

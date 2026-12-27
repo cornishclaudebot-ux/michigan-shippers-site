@@ -447,3 +447,4 @@ footer .legal{width:100%;border-top:1px solid rgba(255,255,255,.1);margin-top:22
   #quoteForm .upload-hint a,#quoteForm .form-note a{color:var(--blue-light);}
   #quoteForm button{margin-top:22px;width:100%;justify-content:center;}
 
+#formNote.bad{color:#ffb4a2;font-weight:600;}
